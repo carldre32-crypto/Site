@@ -1,6 +1,9 @@
 // Configurações principais: troque estes valores antes de publicar.
 const CONFIG = {
-  orderEmail: "apex3dfuture@gmail.com",
+  orderEmail: "apex3dart2026@gmail.com",
+  // Cole aqui o link do Google Apps Script para receber o e-mail com visual personalizado.
+  // Enquanto estiver vazio, o envio é feito pelo FormSubmit.
+  emailScriptUrl: "",
   whatsappNumber: "5591984136534"
 };
 
@@ -84,7 +87,6 @@ const cartCount = document.querySelector("[data-cart-count]");
 const cartTotal = document.querySelector("[data-cart-total]");
 const checkoutForm = document.querySelector("[data-checkout-form]");
 const customForm = document.querySelector("[data-custom-form]");
-const orderSummaryInput = document.querySelector("[data-order-summary]");
 const orderStatus = document.querySelector("[data-order-status]");
 const customStatus = document.querySelector("[data-custom-status]");
 const successMessage = document.querySelector("[data-success-message]");
@@ -369,38 +371,6 @@ function closeCart() {
   document.body.classList.remove("is-cart-open");
 }
 
-function buildOrderSummary(formData) {
-  const items = getCartItems();
-  const lines = items.map(({ product, quantity }) => {
-    const subtotal = getProductPrice(product) * quantity;
-    const priceLabel = getProductPriceLabel(product);
-    const subtotalLabel = typeof product.price === "number" ? formatMoney(subtotal) : "Sob consulta";
-    return `${quantity}x ${product.name} - ${priceLabel} cada - subtotal ${subtotalLabel}`;
-  });
-  const totalLabel = hasConsultationItems()
-    ? `${formatMoney(getCartTotal())} + itens sob consulta`
-    : formatMoney(getCartTotal());
-
-  return [
-    "Pedido Apex 3D",
-    "",
-    ...lines,
-    "",
-    `Total geral: ${totalLabel}`,
-    "",
-    "Dados do cliente:",
-    `Nome: ${formData.get("Nome")}`,
-    `Telefone: ${formData.get("Telefone")}`,
-    `E-mail: ${formData.get("Email")}`,
-    `Cidade/Bairro: ${formData.get("Cidade/Bairro")}`,
-    `Observações: ${formData.get("Observações") || "Sem observações"}`,
-    "",
-    "Produção: produto sob encomenda.",
-    "Processo do pedido: para saber prazo, produção e próximos passos, contate a Apex 3D no WhatsApp.",
-    "Pagamento: será combinado depois pelo WhatsApp via Pix."
-  ].join("\n");
-}
-
 function buildWhatsAppUrl(customerName) {
   const message = `Olá, Apex 3D! Acabei de fazer um pedido no site em nome de ${customerName}. Quero saber o processo do pedido sob encomenda e finalizar pelo WhatsApp.`;
   return `https://wa.me/${CONFIG.whatsappNumber}?text=${encodeURIComponent(message)}`;
@@ -428,12 +398,33 @@ function showStatus(statusElement, message, isError = false) {
   statusElement.classList.toggle("is-error", isError);
 }
 
-function getFriendlyFormSubmitError(errorMessage) {
-  if (errorMessage.includes("HTML files")) {
-    return "O FormSubmit não envia pedidos quando o site é aberto direto pelo arquivo index.html. Publique no GitHub Pages ou rode o site por um servidor local e teste novamente.";
+// Envia pelo Google Apps Script (se configurado) ou pelo FormSubmit.
+async function sendEmail(payload, formSubmitFields) {
+  if (CONFIG.emailScriptUrl) {
+    // Texto simples evita a verificação prévia (CORS) que o Apps Script não responde.
+    const response = await fetch(CONFIG.emailScriptUrl, { method: "POST", body: JSON.stringify(payload) });
+    const result = await response.json().catch(() => ({}));
+    if (!response.ok || !result.success) throw new Error(result.message || "O envio foi recusado.");
+    return;
   }
 
-  return `Não foi possível enviar pelo FormSubmit. Detalhe: ${errorMessage}. Se for o primeiro teste, confirme o e-mail de ativação enviado pelo FormSubmit para apex3dfuture@gmail.com e tente novamente.`;
+  const body = new FormData();
+  Object.entries({ ...formSubmitFields, _template: "box", _captcha: "false", _replyto: payload.cliente.email })
+    .forEach(([key, value]) => body.append(key, value));
+
+  const response = await fetch(`https://formsubmit.co/ajax/${CONFIG.orderEmail}`, {
+    method: "POST",
+    headers: { "Accept": "application/json" },
+    body
+  });
+  const result = await response.json().catch(() => ({}));
+  if (!response.ok || String(result.success) === "false") {
+    throw new Error(result.message || "O FormSubmit recusou o envio.");
+  }
+}
+
+function getFriendlyFormSubmitError() {
+  return "Não foi possível enviar agora. Tente novamente em alguns minutos ou chame a Apex 3D no WhatsApp.";
 }
 
 document.addEventListener("click", (event) => {
@@ -480,18 +471,22 @@ checkoutForm.addEventListener("submit", async (event) => {
     return;
   }
 
-  const orderSummary = buildOrderSummary(formData);
-  orderSummaryInput.value = orderSummary;
-  formData.set("Resumo do pedido", orderSummary);
-  formData.set("_replyto", formData.get("Email"));
-  formData.set("_url", window.location.href);
-
-  // Enquanto o e-mail estiver como exemplo, o site permite testar o fluxo sem enviar pedido real.
-  if (CONFIG.orderEmail === "seu-email@exemplo.com") {
-    console.info(orderSummary);
-    showSuccess(customerName);
-    return;
-  }
+  const text = (name) => String(formData.get(name) || "").trim();
+  const total = hasConsultationItems()
+    ? `${formatMoney(getCartTotal())} + itens sob consulta`
+    : formatMoney(getCartTotal());
+  const payload = {
+    tipo: "pedido",
+    cliente: { nome: text("Nome"), telefone: text("Telefone"), email: text("Email"), cidade: text("Cidade/Bairro") },
+    observacoes: text("Observações"),
+    itens: items.map(({ product, quantity }) => ({
+      nome: product.name,
+      quantidade: quantity,
+      unitario: getProductPriceLabel(product),
+      subtotal: typeof product.price === "number" ? formatMoney(getProductPrice(product) * quantity) : "Sob consulta"
+    })),
+    total
+  };
 
   orderStatus.classList.remove("is-error");
   orderStatus.textContent = "Enviando pedido...";
@@ -499,23 +494,22 @@ checkoutForm.addEventListener("submit", async (event) => {
   submitButton.textContent = "Enviando...";
 
   try {
-    const response = await fetch(`https://formsubmit.co/ajax/${CONFIG.orderEmail}`, {
-      method: "POST",
-      headers: {
-        "Accept": "application/json"
-      },
-      body: formData
+    await sendEmail(payload, {
+      _subject: `Novo pedido de ${payload.cliente.nome} - ${total}`,
+      "Cliente": payload.cliente.nome,
+      "WhatsApp": payload.cliente.telefone,
+      "E-mail": payload.cliente.email,
+      "Cidade/Bairro": payload.cliente.cidade,
+      "Itens": payload.itens.map((item) => `${item.quantidade}x ${item.nome} (${item.subtotal})`).join("\n"),
+      "Total": total,
+      "Observações": payload.observacoes || "Sem observações"
     });
-    const result = await response.json().catch(() => ({}));
-
-    if (!response.ok) {
-      throw new Error(result.message || "O FormSubmit recusou o envio.");
-    }
 
     showSuccess(customerName);
     checkoutForm.reset();
   } catch (error) {
-    showOrderError(getFriendlyFormSubmitError(error.message));
+    console.error(error);
+    showOrderError(getFriendlyFormSubmitError());
   } finally {
     submitButton.disabled = false;
     submitButton.textContent = "Confirmar pedido";
@@ -527,37 +521,31 @@ customForm.addEventListener("submit", async (event) => {
 
   const formData = new FormData(customForm);
   const submitButton = customForm.querySelector(".submit-order");
-  formData.set("_replyto", formData.get("Email"));
-  formData.set("_url", window.location.href);
-
-  if (CONFIG.orderEmail === "seu-email@exemplo.com") {
-    console.info(Object.fromEntries(formData.entries()));
-    showStatus(customStatus, "Solicitação registrada para teste. Configure o e-mail real para enviar.");
-    return;
-  }
+  const text = (name) => String(formData.get(name) || "").trim();
+  const payload = {
+    tipo: "personalizado",
+    cliente: { nome: text("Nome"), telefone: text("WhatsApp"), email: text("Email") },
+    pedido: text("Pedido personalizado")
+  };
 
   showStatus(customStatus, "Enviando solicitação...");
   submitButton.disabled = true;
   submitButton.textContent = "Enviando...";
 
   try {
-    const response = await fetch(`https://formsubmit.co/ajax/${CONFIG.orderEmail}`, {
-      method: "POST",
-      headers: {
-        "Accept": "application/json"
-      },
-      body: formData
+    await sendEmail(payload, {
+      _subject: `Peça personalizada - ${payload.cliente.nome}`,
+      "Cliente": payload.cliente.nome,
+      "WhatsApp": payload.cliente.telefone,
+      "E-mail": payload.cliente.email,
+      "O que quer personalizar": payload.pedido
     });
-    const result = await response.json().catch(() => ({}));
-
-    if (!response.ok) {
-      throw new Error(result.message || "O FormSubmit recusou o envio.");
-    }
 
     showStatus(customStatus, "Solicitação enviada! A Apex 3D vai combinar os detalhes pelo WhatsApp.");
     customForm.reset();
   } catch (error) {
-    showStatus(customStatus, getFriendlyFormSubmitError(error.message), true);
+    console.error(error);
+    showStatus(customStatus, getFriendlyFormSubmitError(), true);
   } finally {
     submitButton.disabled = false;
     submitButton.textContent = "Enviar solicitação";
