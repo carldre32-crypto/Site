@@ -13,7 +13,7 @@ const products = [
   // {
   //   id: "nome-unico-do-produto",
   //   name: "Nome do produto",
-  //   category: "Geek", // Geek, Utensílios, Decoração, Kpop, Dummys, Acessórios ou Kit Dummy Soldado
+  //   category: "Geek", // Natal, Geek, Utensílios, Decoração, Kpop, Dummys, Acessórios ou Kit Dummy Soldado
   //   price: 25,
   //   description: "Descrição curta.",
   //   image: "Fotos/pasta/foto.jpg"
@@ -227,7 +227,7 @@ function renderProducts(category = selectedCategory) {
     return;
   }
   const query = searchInput ? searchInput.value : "";
-  const categoryOrder = ["Geek", "Utensílios", "Decoração", "Kpop", "Dummys", "Acessórios", "Kit Dummy Soldado"];
+  const categoryOrder = ["Natal", "Geek", "Utensílios", "Decoração", "Kpop", "Dummys", "Acessórios", "Kit Dummy Soldado"];
   const catalogProducts = products.filter((product) => !product.hiddenFromCatalog && !TEMPORARILY_HIDDEN_CATEGORIES.includes(product.category) && productMatchesSearch(product, query));
 
   if (category === "Todos") {
