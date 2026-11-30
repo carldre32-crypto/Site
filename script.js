@@ -91,7 +91,6 @@ const successMessage = document.querySelector("[data-success-message]");
 const whatsappLink = document.querySelector("[data-whatsapp-link]");
 const customWhatsappLink = document.querySelector("[data-whatsapp-link-custom]");
 const floatingWhatsapp = document.querySelector("[data-floating-whatsapp]");
-const filterButtons = document.querySelectorAll("[data-filter]");
 const searchInput = document.querySelector("[data-product-search]");
 let selectedCategory = "Todos";
 
@@ -218,8 +217,6 @@ function productCardTemplate(product) {
   `;
 }
 
-const PREVIEW_PER_CATEGORY = 8;
-
 function renderProducts(category = selectedCategory) {
   selectedCategory = category;
   if (!products.length) {
@@ -244,9 +241,8 @@ function renderProducts(category = selectedCategory) {
             <span>${groupProducts.length} produtos</span>
           </div>
           <div class="category-products">
-            ${(query ? groupProducts : groupProducts.slice(0, PREVIEW_PER_CATEGORY)).map(productCardTemplate).join("")}
+            ${groupProducts.map(productCardTemplate).join("")}
           </div>
-          ${!query && groupProducts.length > PREVIEW_PER_CATEGORY ? `<button class="see-all" type="button" data-see-all="${groupName}">Ver todos os ${groupProducts.length} produtos de ${groupName}</button>` : ""}
         </section>
       `;
     }).join("");
@@ -465,33 +461,6 @@ document.querySelectorAll("[data-open-cart]").forEach((button) => {
 
 document.querySelectorAll("[data-close-cart]").forEach((button) => {
   button.addEventListener("click", closeCart);
-});
-
-function selectCategory(category) {
-  filterButtons.forEach((item) => {
-    const isActive = item.dataset.filter === category;
-    item.classList.toggle("is-active", isActive);
-    item.setAttribute("aria-pressed", String(isActive));
-    if (isActive) {
-      const tabs = item.parentElement;
-      tabs.scrollTo({ left: item.offsetLeft - tabs.offsetLeft - 16, behavior: "smooth" });
-    }
-  });
-  renderProducts(category);
-}
-
-filterButtons.forEach((button) => {
-  button.addEventListener("click", () => {
-    selectCategory(button.dataset.filter);
-    productGrid.scrollIntoView({ block: "start" });
-  });
-});
-
-productGrid.addEventListener("click", (event) => {
-  const seeAll = event.target.closest("[data-see-all]");
-  if (!seeAll) return;
-  selectCategory(seeAll.dataset.seeAll);
-  productGrid.scrollIntoView({ block: "start" });
 });
 
 if (searchInput) {
