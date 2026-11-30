@@ -3,7 +3,7 @@ const CONFIG = {
   orderEmail: "apex3dart2026@gmail.com",
   // Cole aqui o link do Google Apps Script para receber o e-mail com visual personalizado.
   // Enquanto estiver vazio, o envio é feito pelo FormSubmit.
-  emailScriptUrl: "",
+  emailScriptUrl: "https://script.google.com/macros/s/AKfycbwiM8NDjtNYm_ZDWc8RZIyACR1mpyTDyjFlUcLwYnWJltAWGQpUv4y9Xhi8cXQSeRUvKA/exec",
   whatsappNumber: "5591984136534"
 };
 
