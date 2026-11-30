@@ -933,12 +933,6 @@ const PRODUCT_COLOR_SWATCHES = [
   { name: "Vermelho", color: "#ef3030" }
 ];
 
-const DECOR_UTILS_COLOR_NOTE = "Cores disponíveis: branco, preto, azul, rosa, verde, amarelo, lavanda e vermelho. Se a foto aparecer em cinza, faremos em preto.";
-
-function shouldShowDecorUtilsColorNote(product) {
-  return product.category === "Decoração" || product.category === "Utensílios";
-}
-
 function shouldShowProductColorSwatches(product) {
   if (product.hideColorSwatches) return false;
 
@@ -972,7 +966,7 @@ function getCartTotal() {
 
 function productCardTemplate(product) {
   return `
-    <article class="product-card reveal">
+    <article class="product-card">
       <div class="product-image">
         <img src="${product.image}" alt="${product.name}" loading="lazy">
       </div>
@@ -980,10 +974,6 @@ function productCardTemplate(product) {
         <span class="product-category">${product.category}</span>
         <h3>${product.name}</h3>
         <p>${product.description}</p>
-        ${shouldShowDecorUtilsColorNote(product) ? `<small class="product-color-note">${DECOR_UTILS_COLOR_NOTE}</small>` : ""}
-        <div class="product-tags" aria-label="Tags de ${product.name}">
-          ${product.searchTags.slice(0, 5).map((tag) => `<span>${tag}</span>`).join("")}
-        </div>
         ${productColorSwatchesTemplate(product)}
         ${product.calculation ? `
           <div class="kit-calculation">
@@ -1023,6 +1013,8 @@ function productCardTemplate(product) {
   `;
 }
 
+const PREVIEW_PER_CATEGORY = 8;
+
 function renderProducts(category = selectedCategory) {
   selectedCategory = category;
   const query = searchInput ? searchInput.value : "";
@@ -1042,8 +1034,9 @@ function renderProducts(category = selectedCategory) {
             <span>${groupProducts.length} produtos</span>
           </div>
           <div class="category-products">
-            ${groupProducts.map(productCardTemplate).join("")}
+            ${(query ? groupProducts : groupProducts.slice(0, PREVIEW_PER_CATEGORY)).map(productCardTemplate).join("")}
           </div>
+          ${!query && groupProducts.length > PREVIEW_PER_CATEGORY ? `<button class="see-all" type="button" data-see-all="${groupName}">Ver todos os ${groupProducts.length} produtos de ${groupName}</button>` : ""}
         </section>
       `;
     }).join("");
@@ -1264,12 +1257,31 @@ document.querySelectorAll("[data-close-cart]").forEach((button) => {
   button.addEventListener("click", closeCart);
 });
 
+function selectCategory(category) {
+  filterButtons.forEach((item) => {
+    const isActive = item.dataset.filter === category;
+    item.classList.toggle("is-active", isActive);
+    item.setAttribute("aria-pressed", String(isActive));
+    if (isActive) {
+      const tabs = item.parentElement;
+      tabs.scrollTo({ left: item.offsetLeft - tabs.offsetLeft - 16, behavior: "smooth" });
+    }
+  });
+  renderProducts(category);
+}
+
 filterButtons.forEach((button) => {
   button.addEventListener("click", () => {
-    filterButtons.forEach((item) => item.classList.remove("is-active"));
-    button.classList.add("is-active");
-    renderProducts(button.dataset.filter);
+    selectCategory(button.dataset.filter);
+    productGrid.scrollIntoView({ block: "start" });
   });
+});
+
+productGrid.addEventListener("click", (event) => {
+  const seeAll = event.target.closest("[data-see-all]");
+  if (!seeAll) return;
+  selectCategory(seeAll.dataset.seeAll);
+  productGrid.scrollIntoView({ block: "start" });
 });
 
 if (searchInput) {
