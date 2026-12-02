@@ -1,0 +1,22 @@
+.v3d[hidden] { display: none; }
+.v3d { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; padding: 12px; }
+.v3d-backdrop { position: absolute; inset: 0; background: rgba(0, 0, 0, 0.78); }
+.v3d-box { position: relative; width: min(960px, 100%); max-height: calc(100dvh - 24px); overflow: auto; background: var(--surface); border-radius: var(--radius); display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); }
+.v3d-close { position: absolute; top: 8px; right: 8px; z-index: 2; width: 44px; height: 44px; border: 0; border-radius: 50%; background: rgba(0, 0, 0, 0.6); color: var(--text); font-size: 1.6rem; cursor: pointer; }
+.v3d-stage { background: #1b1b1d; min-height: 320px; aspect-ratio: 1; }
+.v3d-stage canvas, .v3d-stage img { width: 100%; height: 100%; object-fit: contain; touch-action: none; cursor: grab; outline-offset: -3px; }
+.v3d-stage canvas:active { cursor: grabbing; }
+.v3d-info { padding: 22px; display: grid; gap: 12px; align-content: start; }
+.v3d-info h2 { margin: 0; font-family: var(--font-title); font-weight: 500; font-size: 2.3rem; line-height: 1; text-transform: uppercase; color: var(--yellow); padding-right: 40px; overflow-wrap: anywhere; }
+.v3d-price { margin: 0; font-size: 1.4rem; font-weight: 700; }
+.v3d-colorname { margin: 0; color: var(--muted); }
+.v3d-colors { display: flex; flex-wrap: wrap; gap: 10px; }
+.v3d-colors button { width: 44px; height: 44px; border-radius: 50%; border: 2px solid transparent; background: var(--swatch); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.35); cursor: pointer; }
+.v3d-colors button[aria-pressed="true"] { border-color: var(--yellow); outline: 2px solid var(--ink); outline-offset: -5px; transform: scale(1.08); }
+.v3d-note { margin: 0; color: var(--muted); font-size: 0.85rem; }
+.v3d-info .product-button:disabled { opacity: 0.5; cursor: not-allowed; }
+.cart-color { color: var(--yellow); font-weight: 500; }
+body.is-v3d-open { overflow: hidden; }
+@media (max-width: 720px) { .v3d-box { grid-template-columns: 1fr; } .v3d-stage { aspect-ratio: 1; min-height: 0; } .v3d-info h2 { font-size: 1.9rem; } }
+.v3d-stage [hidden], .v3d [hidden] { display: none !important; }
+.v3d-stage { overflow: hidden; }
