@@ -38,8 +38,8 @@ button, .primary-link, .secondary-link, .whatsapp-inline, .whatsapp-button { cur
 }
 
 .site-header { position: sticky; top: 0; z-index: 20; height: var(--header-height); display: flex; align-items: center; justify-content: space-between; gap: 24px; padding: 0 var(--gutter); background: var(--ink); color: var(--white); }
-.brand { display: flex; align-items: center; gap: 4px; font-weight: 850; font-stretch: 125%; }
-.brand img { width: 60px; height: 60px; object-fit: cover; transform: scale(1.15); }
+.brand { display: flex; align-items: center; gap: 12px; font-weight: 850; font-stretch: 125%; }
+.brand img { width: auto; height: 44px; }
 .nav-links { display: flex; gap: 28px; font-weight: 600; font-size: 0.95rem; white-space: nowrap; }
 .nav-links a:hover { color: var(--yellow); }
 .cart-trigger { background: var(--yellow); color: var(--ink); gap: 10px; padding: 0 8px 0 20px; }
@@ -164,8 +164,8 @@ button, .primary-link, .secondary-link, .whatsapp-inline, .whatsapp-button { cur
 
 .floating-whatsapp { position: fixed; right: 16px; bottom: 16px; z-index: 30; display: inline-flex; align-items: center; min-height: 52px; padding: 0 22px; border-radius: 999px; background: var(--green); color: #04140a; font-weight: 800; box-shadow: 0 8px 24px rgba(0,0,0,.3); }
 .site-footer { background: var(--ink); color: #c4c7cf; border-top: 6px solid var(--yellow); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 20px; padding: 36px var(--gutter) 90px; }
-.site-footer div { display: flex; align-items: center; gap: 8px; color: var(--white); font-weight: 800; }
-.site-footer img { width: 76px; height: 76px; }
+.site-footer div { display: flex; align-items: center; gap: 14px; color: var(--white); font-weight: 800; }
+.site-footer img { width: auto; height: 150px; }
 .site-footer > p { max-width: 52ch; line-height: 1.6; }
 
 @media (max-width: 1100px) {
@@ -174,7 +174,7 @@ button, .primary-link, .secondary-link, .whatsapp-inline, .whatsapp-button { cur
 @media (max-width: 820px) {
   :root { --header-height: 108px; }
   .site-header { flex-wrap: wrap; align-content: center; gap: 4px 12px; padding: 0 14px; }
-  .brand img { width: 50px; height: 50px; }
+  .brand img { height: 36px; }
   .nav-links { display: flex; order: 3; width: 100%; justify-content: space-between; gap: 14px; overflow-x: auto; font-size: .85rem; padding: 6px 0; }
   .cart-trigger { min-height: 42px; }
   .hero, .custom-section { grid-template-columns: minmax(0, 1fr); gap: 28px; }
