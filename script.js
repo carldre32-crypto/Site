@@ -18,6 +18,22 @@ const products = [
   //   description: "Descrição curta.",
   //   image: "Fotos/pasta/foto.jpg"
   // },
+  {
+    id: "natal-feliz-natal-floco",
+    name: "Feliz Natal com floco de neve",
+    category: "Natal",
+    price: 12,
+    description: "Letreiro decorativo de mesa, 14 cm. Impressão em cerca de 2 h. Escolha a cor ao pedir.",
+    image: "Fotos/natal/feliz-natal-floco.webp"
+  },
+  {
+    id: "natal-porta-guardanapo-arvore",
+    name: "Porta Guardanapo Árvore de Natal",
+    category: "Natal",
+    price: 14.5,
+    description: "Porta guardanapo em formato de árvore, 16 cm. Impressão em cerca de 3 h. Escolha a cor ao pedir.",
+    image: "Fotos/natal/porta-guardanapo-arvore.webp"
+  },
 ];
 
 // Opcional: troca o nome exibido de um produto pelo id.
