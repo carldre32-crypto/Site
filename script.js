@@ -24,7 +24,9 @@ const products = [
     category: "Natal",
     price: 12,
     description: "Letreiro decorativo de mesa, 14 cm. Impressão em cerca de 2 h. Escolha a cor ao pedir.",
-    image: "Fotos/natal/feliz-natal-floco.webp"
+    image: "Fotos/natal/feliz-natal-floco.webp",
+    model: "modelos/feliz-natal-floco",
+    colors: [{ name: "Amarelo", hex: "#ffde0a" }, { name: "Verde", hex: "#2b8c18" }, { name: "Vermelho", hex: "#cc2b2b" }, { name: "Azul", hex: "#142c85" }, { name: "Branco", hex: "#ffffff" }, { name: "Cinza", hex: "#8a8585" }, { name: "Bege", hex: "#bf9063" }, { name: "Preto", hex: "#000000" }, { name: "Rosa", hex: "#b52c82" }]
   },
   {
     id: "natal-porta-guardanapo-arvore",
@@ -32,7 +34,9 @@ const products = [
     category: "Natal",
     price: 14.5,
     description: "Porta guardanapo em formato de árvore, 16 cm. Impressão em cerca de 3 h. Escolha a cor ao pedir.",
-    image: "Fotos/natal/porta-guardanapo-arvore.webp"
+    image: "Fotos/natal/porta-guardanapo-arvore.webp",
+    model: "modelos/porta-guardanapo-arvore",
+    colors: [{ name: "Vermelho", hex: "#cc2b2b" }, { name: "Cinza", hex: "#8a8585" }, { name: "Branco", hex: "#ffffff" }, { name: "Amarelo", hex: "#ffde0a" }, { name: "Preto", hex: "#000000" }, { name: "Verde", hex: "#2b8c18" }, { name: "Azul", hex: "#142c85" }, { name: "Rosa", hex: "#b52c82" }, { name: "Bege", hex: "#bf9063" }]
   },
 ];
 
@@ -174,6 +178,12 @@ function shouldShowProductColorSwatches(product) {
 }
 
 function productColorSwatchesTemplate(product) {
+  if (product.colors) {
+    return `
+        <div class="product-palette" aria-label="Cores disponíveis para ${product.name}">
+          ${product.colors.map((swatch) => `<span style="--swatch: ${swatch.hex}" title="${swatch.name}"></span>`).join("")}
+        </div>`;
+  }
   if (!shouldShowProductColorSwatches(product)) return "";
 
   return `
@@ -228,7 +238,7 @@ function productCardTemplate(product) {
                 </button>
               `).join("")}
             </div>
-          ` : (product.unavailable ? `<button class="product-button is-unavailable" type="button" disabled aria-disabled="true">Indisponível</button>` : `<button class="product-button" type="button" data-add-product="${product.id}">Adicionar</button>`)}
+          ` : (product.colors ? `<button class="product-button" type="button" data-pick-color="${product.id}">Escolher cor</button>` : product.unavailable ? `<button class="product-button is-unavailable" type="button" disabled aria-disabled="true">Indisponível</button>` : `<button class="product-button" type="button" data-add-product="${product.id}">Adicionar</button>`)}
         </div>
       </div>
     </article>
@@ -289,7 +299,7 @@ function renderCart() {
     return;
   }
 
-  cartItems.innerHTML = items.map(({ product, quantity }) => {
+  cartItems.innerHTML = items.map(({ product, quantity, key, color }) => {
     const subtotal = getProductPrice(product) * quantity;
     const subtotalLabel = typeof product.price === "number" ? formatMoney(subtotal) : "Sob consulta";
     const bonusNote = product.freeWithProductId
@@ -302,16 +312,16 @@ function renderCart() {
       <article class="cart-item">
         <img src="${product.image}" alt="${product.name}">
         <div>
-          <h3>${product.name}</h3>
+          <h3>${product.name}${color ? ` <span class="cart-color">- ${color}</span>` : ""}</h3>
           <small>${getProductPriceLabel(product)} cada - Subtotal: ${subtotalLabel}</small>
           ${bonusNote}
           <div class="cart-controls">
             <div class="quantity-control" aria-label="Quantidade de ${product.name}">
-              <button class="quantity-btn" type="button" data-decrease="${product.id}" aria-label="Diminuir quantidade">-</button>
+              <button class="quantity-btn" type="button" data-decrease="${key}" aria-label="Diminuir quantidade">-</button>
               <span>${quantity}</span>
-              <button class="quantity-btn" type="button" data-increase="${product.id}" aria-label="Aumentar quantidade">+</button>
+              <button class="quantity-btn" type="button" data-increase="${key}" aria-label="Aumentar quantidade">+</button>
             </div>
-            <button class="remove-btn" type="button" data-remove="${product.id}">Remover</button>
+            <button class="remove-btn" type="button" data-remove="${key}">Remover</button>
           </div>
         </div>
       </article>
@@ -319,13 +329,16 @@ function renderCart() {
   }).join("");
 }
 
-function addToCart(productId) {
+function addToCart(productId, color = "") {
   const product = products.find((item) => item.id === productId);
   if (!product) return;
 
-  const currentItem = cart.get(productId);
-  cart.set(productId, {
+  const key = color ? `${productId}::${color}` : productId;
+  const currentItem = cart.get(key);
+  cart.set(key, {
     product,
+    key,
+    color,
     quantity: currentItem ? currentItem.quantity + 1 : 1
   });
 
@@ -495,8 +508,8 @@ checkoutForm.addEventListener("submit", async (event) => {
     tipo: "pedido",
     cliente: { nome: text("Nome"), telefone: text("Telefone"), email: text("Email"), cidade: text("Cidade/Bairro") },
     observacoes: text("Observações"),
-    itens: items.map(({ product, quantity }) => ({
-      nome: product.name,
+    itens: items.map(({ product, quantity, color }) => ({
+      nome: color ? `${product.name} - cor ${color}` : product.name,
       quantidade: quantity,
       unitario: getProductPriceLabel(product),
       subtotal: typeof product.price === "number" ? formatMoney(getProductPrice(product) * quantity) : "Sob consulta"

@@ -10,6 +10,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Outfit:wght@400..900&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css?v=20261130m">
   <link rel="stylesheet" href="natal.css?v=1">
+  <link rel="stylesheet" href="viewer3d.css?v=1">
 </head>
 <body>
   <header class="site-header">
@@ -133,6 +134,25 @@
     </section>
   </main>
 
+  <div class="v3d" data-v3d hidden>
+    <div class="v3d-backdrop" data-v3d-close></div>
+    <div class="v3d-box" role="dialog" aria-modal="true" aria-labelledby="v3d-title">
+      <button class="v3d-close" type="button" data-v3d-close aria-label="Fechar">×</button>
+      <div class="v3d-stage">
+        <canvas data-v3d-canvas tabindex="0" aria-label="Modelo 3D. Arraste ou use as setas para girar."></canvas>
+        <img data-v3d-photo alt="" hidden>
+      </div>
+      <div class="v3d-info">
+        <h2 id="v3d-title" data-v3d-title></h2>
+        <p class="v3d-price" data-v3d-price></p>
+        <p class="v3d-colorname" data-v3d-colorname role="status">Escolha uma cor</p>
+        <div class="v3d-colors" data-v3d-colors></div>
+        <p class="v3d-note" data-v3d-note></p>
+        <button class="product-button" type="button" data-v3d-add disabled>Adicionar ao carrinho</button>
+      </div>
+    </div>
+  </div>
+
   <aside class="cart-panel" data-cart-panel aria-hidden="true">
     <div class="cart-backdrop" data-close-cart></div>
     <div class="cart-drawer" role="dialog" aria-modal="true" aria-labelledby="cart-title">
@@ -201,7 +221,8 @@
     <span>WhatsApp</span>
   </a>
 
-  <script src="script.js?v=20261130n"></script>
+  <script src="script.js?v=20261201a"></script>
+  <script src="viewer3d.js?v=1"></script>
   <script src="natal.js?v=1"></script>
 </body>
 </html>
