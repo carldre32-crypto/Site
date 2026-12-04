@@ -317,7 +317,7 @@ function renderCategoryTabs() {
   const tabs = document.querySelector("[data-category-tabs]");
   if (!tabs) return;
   const present = CATEGORY_ORDER.filter((name) => products.some((product) => product.category === name && !product.hiddenFromCatalog && !TEMPORARILY_HIDDEN_CATEGORIES.includes(name)));
-  tabs.hidden = present.length < 2;
+  tabs.hidden = present.length < 1;
   tabs.innerHTML = ["Todos", ...present].map((name) => `<button class="category-tab" type="button" data-category-tab="${name}" aria-pressed="${name === selectedCategory}">${name}</button>`).join("");
 }
 
