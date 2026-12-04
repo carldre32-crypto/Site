@@ -38,6 +38,72 @@ const products = [
     model: "modelos/porta-guardanapo-arvore",
     colors: [{ name: "Vermelho", hex: "#cc2b2b" }, { name: "Cinza", hex: "#8a8585" }, { name: "Branco", hex: "#ffffff" }, { name: "Amarelo", hex: "#ffde0a" }, { name: "Preto", hex: "#000000" }, { name: "Verde", hex: "#2b8c18" }, { name: "Azul", hex: "#142c85" }, { name: "Rosa", hex: "#b52c82" }, { name: "Bege", hex: "#bf9063" }]
   },
+  {
+    id: "natal-decoracao-natal",
+    name: "Decoração de Natal",
+    category: "Natal",
+    price: 18,
+    description: "Decoração de Natal de 10 cm. Impressão em cerca de 5 h. Escolha a cor ao pedir.",
+    image: "Fotos/natal/decoracao-de-natal.webp",
+    model: "modelos/decoracao-de-natal",
+    colors: [{ name: "Amarelo", hex: "#ffde0a" }, { name: "Verde", hex: "#2b8c18" }, { name: "Vermelho", hex: "#cc2b2b" }, { name: "Azul", hex: "#142c85" }, { name: "Branco", hex: "#ffffff" }, { name: "Cinza", hex: "#8a8585" }, { name: "Bege", hex: "#bf9063" }, { name: "Preto", hex: "#000000" }, { name: "Rosa", hex: "#b52c82" }]
+  },
+  {
+    id: "natal-alce-tricotado",
+    name: "Decoração de Alce de Natal Tricotado",
+    category: "Natal",
+    price: 8.5,
+    description: "Alce de Natal em estilo tricô, 8 cm. Impressão em cerca de 3 h. Escolha a cor ao pedir.",
+    image: "Fotos/natal/alce-natal-tricotado.webp",
+    model: "modelos/alce-natal-tricotado",
+    colors: [{ name: "Amarelo", hex: "#ffde0a" }, { name: "Verde", hex: "#2b8c18" }, { name: "Vermelho", hex: "#cc2b2b" }, { name: "Azul", hex: "#142c85" }, { name: "Branco", hex: "#ffffff" }, { name: "Cinza", hex: "#8a8585" }, { name: "Bege", hex: "#bf9063" }, { name: "Preto", hex: "#000000" }, { name: "Rosa", hex: "#b52c82" }]
+  },
+  {
+    id: "natal-decoracoes-trio",
+    name: "Decorações de Natal",
+    category: "Natal",
+    price: 15.5,
+    description: "Conjunto de 3 decorações de Natal. Impressão em cerca de 7 h. Rena, gnomo e boneco de neve. Escolha a cor de cada peça ao pedir.",
+    image: "Fotos/natal/decoracoes-de-natal.webp",
+    model: "modelos/decoracoes-de-natal",
+    grupos: ["Rena", "Gnomo", "Boneco de neve"],
+    colors: [{ name: "Amarelo", hex: "#ffde0a" }, { name: "Verde", hex: "#2b8c18" }, { name: "Vermelho", hex: "#cc2b2b" }, { name: "Azul", hex: "#142c85" }, { name: "Branco", hex: "#ffffff" }, { name: "Cinza", hex: "#8a8585" }, { name: "Bege", hex: "#bf9063" }, { name: "Preto", hex: "#000000" }, { name: "Rosa", hex: "#b52c82" }]
+  },
+  {
+    id: "natal-arvore-espiral",
+    name: "Árvore de Natal em espiral com Estrela",
+    category: "Natal",
+    price: 14,
+    description: "Trio de árvores de Natal em espiral com estrela, 7 cm. Impressão em cerca de 6 h. Escolha a cor de cada árvore ao pedir.",
+    image: "Fotos/natal/arvore-espiral-estrela.webp",
+    grupos: ["Árvore 1", "Árvore 2", "Árvore 3"],
+    colors: [{ name: "Amarelo", hex: "#ffde0a" }, { name: "Verde", hex: "#2b8c18" }, { name: "Vermelho", hex: "#cc2b2b" }, { name: "Azul", hex: "#142c85" }, { name: "Branco", hex: "#ffffff" }, { name: "Cinza", hex: "#8a8585" }, { name: "Bege", hex: "#bf9063" }, { name: "Preto", hex: "#000000" }, { name: "Rosa", hex: "#b52c82" }]
+  },
+  {
+    id: "natal-rena-croche",
+    name: "Rena de Natal de Crochê",
+    category: "Natal",
+    price: 16,
+    description: "Rena de Natal em estilo crochê, 12,5 cm. Impressão em cerca de 6 h.",
+    image: "Fotos/natal/rena-croche.webp",
+    model: "modelos/rena-croche"
+  },
+  {
+    id: "natal-papai-noel-trico",
+    name: "Papai Noel de Tricô",
+    category: "Natal",
+    price: 8.5,
+    description: "Papai Noel de Natal em estilo tricô.",
+    image: "Fotos/natal/papai-noel-trico.webp"
+  },
+  {
+    id: "natal-urso-polar-trico",
+    name: "Urso Polar de Natal Tricô",
+    category: "Natal",
+    price: 9,
+    description: "Urso polar de Natal em estilo tricô, com gorro. Impressão em 3 cores.",
+    image: "Fotos/natal/urso-polar-trico.webp"
+  },
 ];
 
 // Opcional: troca o nome exibido de um produto pelo id.
@@ -238,7 +304,7 @@ function productCardTemplate(product) {
                 </button>
               `).join("")}
             </div>
-          ` : (product.colors ? `<button class="product-button" type="button" data-pick-color="${product.id}">Escolher cor</button>` : product.unavailable ? `<button class="product-button is-unavailable" type="button" disabled aria-disabled="true">Indisponível</button>` : `<button class="product-button" type="button" data-add-product="${product.id}">Adicionar</button>`)}
+          ` : (product.colors || product.model ? `<button class="product-button" type="button" data-pick-color="${product.id}">${product.colors ? "Escolher cor" : "Ver em 3D"}</button>` : product.unavailable ? `<button class="product-button is-unavailable" type="button" disabled aria-disabled="true">Indisponível</button>` : `<button class="product-button" type="button" data-add-product="${product.id}">Adicionar</button>`)}
         </div>
       </div>
     </article>
