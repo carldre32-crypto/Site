@@ -127,6 +127,61 @@ const products = [
     grupos: ["Letras grandes", "Nome em cursiva"],
     colors: [{ name: "Amarelo", hex: "#ffde0a" }, { name: "Verde", hex: "#2b8c18" }, { name: "Vermelho", hex: "#cc2b2b" }, { name: "Azul", hex: "#142c85" }, { name: "Branco", hex: "#ffffff" }, { name: "Cinza", hex: "#8a8585" }, { name: "Bege", hex: "#bf9063" }, { name: "Preto", hex: "#000000" }, { name: "Rosa", hex: "#b52c82" }]
   },
+  {
+    id: "kpop-letreiro-bts-jimin",
+    name: "Letreiro BTS Jimin",
+    category: "Kpop",
+    price: 128,
+    description: "Letreiro de Jimin (BTS), cerca de 39 cm de largura. Escolha a cor das letras grandes e a cor do nome em cursiva.",
+    image: "Fotos/kpop/bts-jimin.webp",
+    model: "modelos/bts-jimin",
+    grupos: ["Letras grandes", "Nome em cursiva"],
+    colors: [{ name: "Amarelo", hex: "#ffde0a" }, { name: "Verde", hex: "#2b8c18" }, { name: "Vermelho", hex: "#cc2b2b" }, { name: "Azul", hex: "#142c85" }, { name: "Branco", hex: "#ffffff" }, { name: "Cinza", hex: "#8a8585" }, { name: "Bege", hex: "#bf9063" }, { name: "Preto", hex: "#000000" }, { name: "Rosa", hex: "#b52c82" }]
+  },
+  {
+    id: "kpop-letreiro-bts-jin",
+    name: "Letreiro BTS Jin",
+    category: "Kpop",
+    price: 74,
+    description: "Letreiro de Jin (BTS), cerca de 26 cm de largura. Escolha a cor das letras grandes e a cor do nome em cursiva.",
+    image: "Fotos/kpop/bts-jin.webp",
+    model: "modelos/bts-jin",
+    grupos: ["Letras grandes", "Nome em cursiva"],
+    colors: [{ name: "Amarelo", hex: "#ffde0a" }, { name: "Verde", hex: "#2b8c18" }, { name: "Vermelho", hex: "#cc2b2b" }, { name: "Azul", hex: "#142c85" }, { name: "Branco", hex: "#ffffff" }, { name: "Cinza", hex: "#8a8585" }, { name: "Bege", hex: "#bf9063" }, { name: "Preto", hex: "#000000" }, { name: "Rosa", hex: "#b52c82" }]
+  },
+  {
+    id: "kpop-letreiro-bts-rm",
+    name: "Letreiro BTS RM Namjoon",
+    category: "Kpop",
+    price: 105,
+    description: "Letreiro de RM Namjoon (BTS), cerca de 27 cm de largura. Escolha a cor das letras grandes e a cor do nome em cursiva.",
+    image: "Fotos/kpop/bts-rm.webp",
+    model: "modelos/bts-rm",
+    grupos: ["Letras grandes", "Nome em cursiva"],
+    colors: [{ name: "Amarelo", hex: "#ffde0a" }, { name: "Verde", hex: "#2b8c18" }, { name: "Vermelho", hex: "#cc2b2b" }, { name: "Azul", hex: "#142c85" }, { name: "Branco", hex: "#ffffff" }, { name: "Cinza", hex: "#8a8585" }, { name: "Bege", hex: "#bf9063" }, { name: "Preto", hex: "#000000" }, { name: "Rosa", hex: "#b52c82" }]
+  },
+  {
+    id: "kpop-letreiro-bts-suga",
+    name: "Letreiro BTS Suga Yoongi",
+    category: "Kpop",
+    price: 114.5,
+    description: "Letreiro de Suga Yoongi (BTS), cerca de 37 cm de largura. Escolha a cor das letras grandes e a cor do nome em cursiva.",
+    image: "Fotos/kpop/bts-suga.webp",
+    model: "modelos/bts-suga",
+    grupos: ["Letras grandes", "Nome em cursiva"],
+    colors: [{ name: "Amarelo", hex: "#ffde0a" }, { name: "Verde", hex: "#2b8c18" }, { name: "Vermelho", hex: "#cc2b2b" }, { name: "Azul", hex: "#142c85" }, { name: "Branco", hex: "#ffffff" }, { name: "Cinza", hex: "#8a8585" }, { name: "Bege", hex: "#bf9063" }, { name: "Preto", hex: "#000000" }, { name: "Rosa", hex: "#b52c82" }]
+  },
+  {
+    id: "kpop-letreiro-bts-v",
+    name: "Letreiro BTS V Taehyung",
+    category: "Kpop",
+    price: 43.5,
+    description: "Letreiro de V Taehyung (BTS), cerca de 27 cm de largura. Escolha a cor das letras grandes e a cor do nome em cursiva.",
+    image: "Fotos/kpop/bts-v.webp",
+    model: "modelos/bts-v",
+    grupos: ["Letras grandes", "Nome em cursiva"],
+    colors: [{ name: "Amarelo", hex: "#ffde0a" }, { name: "Verde", hex: "#2b8c18" }, { name: "Vermelho", hex: "#cc2b2b" }, { name: "Azul", hex: "#142c85" }, { name: "Branco", hex: "#ffffff" }, { name: "Cinza", hex: "#8a8585" }, { name: "Bege", hex: "#bf9063" }, { name: "Preto", hex: "#000000" }, { name: "Rosa", hex: "#b52c82" }]
+  },
 ];
 
 // Opcional: troca o nome exibido de um produto pelo id.
