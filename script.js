@@ -77,6 +77,7 @@ const products = [
     description: "Trio de árvores de Natal em espiral com estrela, 7 cm. Impressão em cerca de 6 h. Escolha a cor de cada árvore ao pedir.",
     image: "Fotos/natal/arvore-espiral-estrela.webp",
     grupos: ["Árvore 1", "Árvore 2", "Árvore 3"],
+    model: "modelos/arvore",
     colors: [{ name: "Amarelo", hex: "#ffde0a" }, { name: "Verde", hex: "#2b8c18" }, { name: "Vermelho", hex: "#cc2b2b" }, { name: "Azul", hex: "#142c85" }, { name: "Branco", hex: "#ffffff" }, { name: "Cinza", hex: "#8a8585" }, { name: "Bege", hex: "#bf9063" }, { name: "Preto", hex: "#000000" }, { name: "Rosa", hex: "#b52c82" }]
   },
   {
@@ -317,7 +318,7 @@ function renderCategoryTabs() {
   const tabs = document.querySelector("[data-category-tabs]");
   if (!tabs) return;
   const present = CATEGORY_ORDER.filter((name) => products.some((product) => product.category === name && !product.hiddenFromCatalog && !TEMPORARILY_HIDDEN_CATEGORIES.includes(name)));
-  tabs.hidden = present.length < 2;
+  tabs.hidden = present.length < 1;
   tabs.innerHTML = ["Todos", ...present].map((name) => `<button class="category-tab" type="button" data-category-tab="${name}" aria-pressed="${name === selectedCategory}">${name}</button>`).join("");
 }
 
