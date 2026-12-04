@@ -105,6 +105,28 @@ const products = [
     description: "Urso polar de Natal em estilo tricô, com gorro. Impressão em 3 cores.",
     image: "Fotos/natal/urso-polar-trico.webp"
   },
+  {
+    id: "kpop-letreiro-bts-jhope",
+    name: "Letreiro BTS j-hope",
+    category: "Kpop",
+    price: 85.5,
+    description: "Letreiro do j-hope (BTS), cerca de 70 cm de largura. Escolha a cor das letras grandes e a cor do nome em cursiva.",
+    image: "Fotos/kpop/bts-jhope.webp",
+    model: "modelos/bts-jhope",
+    grupos: ["Letras grandes", "Nome em cursiva"],
+    colors: [{ name: "Amarelo", hex: "#ffde0a" }, { name: "Verde", hex: "#2b8c18" }, { name: "Vermelho", hex: "#cc2b2b" }, { name: "Azul", hex: "#142c85" }, { name: "Branco", hex: "#ffffff" }, { name: "Cinza", hex: "#8a8585" }, { name: "Bege", hex: "#bf9063" }, { name: "Preto", hex: "#000000" }, { name: "Rosa", hex: "#b52c82" }]
+  },
+  {
+    id: "kpop-letreiro-bts-jungkook",
+    name: "Letreiro BTS Jungkook",
+    category: "Kpop",
+    price: 57.5,
+    description: "Letreiro do Jungkook (BTS), cerca de 28 cm de largura. Escolha a cor das letras grandes e a cor do nome em cursiva.",
+    image: "Fotos/kpop/bts-jungkook.webp",
+    model: "modelos/bts-jungkook",
+    grupos: ["Letras grandes", "Nome em cursiva"],
+    colors: [{ name: "Amarelo", hex: "#ffde0a" }, { name: "Verde", hex: "#2b8c18" }, { name: "Vermelho", hex: "#cc2b2b" }, { name: "Azul", hex: "#142c85" }, { name: "Branco", hex: "#ffffff" }, { name: "Cinza", hex: "#8a8585" }, { name: "Bege", hex: "#bf9063" }, { name: "Preto", hex: "#000000" }, { name: "Rosa", hex: "#b52c82" }]
+  },
 ];
 
 // Opcional: troca o nome exibido de um produto pelo id.
