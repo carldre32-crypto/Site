@@ -77,6 +77,7 @@ const products = [
     description: "Trio de árvores de Natal em espiral com estrela, 7 cm. Impressão em cerca de 6 h. Escolha a cor de cada árvore ao pedir.",
     image: "Fotos/natal/arvore-espiral-estrela.webp",
     grupos: ["Árvore 1", "Árvore 2", "Árvore 3"],
+    model: "modelos/arvore",
     colors: [{ name: "Amarelo", hex: "#ffde0a" }, { name: "Verde", hex: "#2b8c18" }, { name: "Vermelho", hex: "#cc2b2b" }, { name: "Azul", hex: "#142c85" }, { name: "Branco", hex: "#ffffff" }, { name: "Cinza", hex: "#8a8585" }, { name: "Bege", hex: "#bf9063" }, { name: "Preto", hex: "#000000" }, { name: "Rosa", hex: "#b52c82" }]
   },
   {
