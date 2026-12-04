@@ -6,7 +6,7 @@
   const canvas = $("[data-v3d-canvas]");
   const titulo = $("[data-v3d-title]"), preco = $("[data-v3d-price]"), lista = $("[data-v3d-colors]"), nomeCor = $("[data-v3d-colorname]"), aviso = $("[data-v3d-note]"), foto = $("[data-v3d-photo]"), adicionar = $("[data-v3d-add]");
   const gl = canvas.getContext("webgl2", { antialias: true, alpha: true });
-  let produto = null, cor = null, modelo = null, raf = 0, ultimo = null, aberto = false;
+  let produto = null, cor = null, grupoAtivo = 0, escolhas = [], abas = null, modelo = null, raf = 0, ultimo = null, aberto = false;
   const cam = { yaw: 0, pitch: 0.12, dist: 1, min: 1, max: 1, alvo: [0, 0, 0], toque: false, t0: 0 };
   const reduzir = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -53,7 +53,7 @@
         gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, p.w === 4 ? new Uint32Array(buf, p.i, p.t * 3) : new Uint16Array(buf, p.i, p.t * 3), gl.STATIC_DRAW);
         m = { vao, n: p.t * 3, tipo: p.w === 4 ? gl.UNSIGNED_INT : gl.UNSIGNED_SHORT }; meshes.set(k, m);
       }
-      partes.push({ m, mat: new Float32Array(p.m) });
+      partes.push({ m, mat: new Float32Array(p.m), c: p.c ? hex2rgb(p.c) : null, g: p.g || 0 });
     }
     gl.bindVertexArray(null);
     return { partes, tam: info.tamanho };
@@ -66,6 +66,14 @@
   }
   function hex2rgb(h) { const n = parseInt(h.slice(1), 16); return [(n >> 16 & 255) / 255, (n >> 8 & 255) / 255, (n & 255) / 255]; }
 
+  const NEUTRO = [0.72, 0.72, 0.72];
+  function corDaParte(p) {
+    if (p.c) return p.c;
+    if (produto.grupos) { const c = escolhas[p.g]; return c ? hex2rgb(c.hex) : NEUTRO; }
+    return hex2rgb((cor || produto.colors[0]).hex);
+  }
+  const corFinal = () => produto.grupos ? produto.grupos.map((n, i) => n + ": " + escolhas[i].name).join(", ") : (cor ? cor.name : "");
+
   function desenhar(t) {
     if (!aberto) return;
     raf = requestAnimationFrame(desenhar);
@@ -77,8 +85,8 @@
     const yaw = cam.yaw + (cam.toque || reduzir ? 0 : Math.sin((t - cam.t0) / 1400) * 0.42);
     const e = [cam.alvo[0] + cam.dist * Math.sin(yaw) * Math.cos(cam.pitch), cam.alvo[1] + cam.dist * Math.sin(cam.pitch), cam.alvo[2] + cam.dist * Math.cos(yaw) * Math.cos(cam.pitch)];
     const vp = mul(persp(0.5, w / h, cam.dist * 0.05, cam.dist * 6), olhar(e, cam.alvo, [0, 1, 0]));
-    gl.useProgram(prog); gl.uniformMatrix4fv(uVP, false, vp); gl.uniform3f(uOlho, e[0], e[1], e[2]); gl.uniform3fv(uCor, hex2rgb((cor || produto.colors[0]).hex));
-    for (const p of modelo.partes) { gl.uniformMatrix4fv(uM, false, p.mat); gl.bindVertexArray(p.m.vao); gl.drawElements(gl.TRIANGLES, p.m.n, p.m.tipo, 0); }
+    gl.useProgram(prog); gl.uniformMatrix4fv(uVP, false, vp); gl.uniform3f(uOlho, e[0], e[1], e[2]);
+    for (const p of modelo.partes) { gl.uniform3fv(uCor, corDaParte(p)); gl.uniformMatrix4fv(uM, false, p.mat); gl.bindVertexArray(p.m.vao); gl.drawElements(gl.TRIANGLES, p.m.n, p.m.tipo, 0); }
     gl.bindVertexArray(null);
   }
 
@@ -100,31 +108,55 @@
   });
 
   /* ---- janela ---- */
+  function resumo() {
+    if (produto.grupos) return produto.grupos.map((n, i) => n + ": " + (escolhas[i] ? escolhas[i].name : "escolha")).join(" · ");
+    return cor ? "Cor: " + cor.name : "Escolha uma cor";
+  }
+  function atualizar() {
+    const atual = produto.grupos ? escolhas[grupoAtivo] : cor;
+    lista.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(!!atual && b.dataset.nome === atual.name)));
+    if (abas) abas.querySelectorAll("button").forEach((b, i) => { b.setAttribute("aria-pressed", String(i === grupoAtivo)); b.style.setProperty("--ponto", escolhas[i] ? escolhas[i].hex : "transparent"); });
+    nomeCor.textContent = resumo();
+    adicionar.disabled = produto.grupos ? produto.grupos.some((_, i) => !escolhas[i]) : (!!produto.colors && !cor);
+  }
   function marcarCor(c) {
-    cor = c; adicionar.disabled = false; nomeCor.textContent = "Cor: " + c.name;
-    lista.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.nome === c.name)));
+    if (produto.grupos) {
+      escolhas[grupoAtivo] = c;
+      const prox = produto.grupos.findIndex((_, i) => !escolhas[i] && i !== grupoAtivo);
+      if (prox >= 0) grupoAtivo = prox;
+    } else cor = c;
+    atualizar();
   }
   async function abrir(id) {
     produto = products.find((p) => p.id === id); if (!produto) return;
     titulo.textContent = produto.name; preco.textContent = getProductPriceLabel(produto);
     foto.src = produto.image; foto.alt = produto.name;
-    lista.replaceChildren(...produto.colors.map((c) => {
+    if (abas) abas.remove();
+    abas = null; escolhas = []; grupoAtivo = 0;
+    if (produto.grupos) {
+      abas = document.createElement("div"); abas.className = "v3d-grupos"; abas.setAttribute("role", "group"); abas.setAttribute("aria-label", "Peça para colorir");
+      produto.grupos.forEach((n, i) => { const b = document.createElement("button"); b.type = "button"; b.textContent = n; b.onclick = () => { grupoAtivo = i; atualizar(); }; abas.append(b); });
+      lista.before(abas);
+    }
+    lista.hidden = !produto.colors;
+    lista.replaceChildren(...(produto.colors || []).map((c) => {
       const b = document.createElement("button"); b.type = "button"; b.dataset.nome = c.name; b.title = c.name; b.setAttribute("aria-label", c.name); b.setAttribute("aria-pressed", "false");
       b.style.setProperty("--swatch", c.hex); b.onclick = () => marcarCor(c); return b;
     }));
-    cor = null; nomeCor.textContent = "Escolha uma cor"; adicionar.disabled = true; modelo = null; aviso.textContent = "";
+    cor = null; modelo = null; aviso.textContent = ""; atualizar();
+    if (!produto.colors) nomeCor.textContent = "Cores como na foto";
     modal.hidden = false; document.body.classList.add("is-v3d-open"); aberto = true;
     const comGL = produto.model && iniciarGL();
     canvas.hidden = !comGL; foto.hidden = !!comGL;
     if (comGL) {
       try { modelo = await carregar(produto.model); ajustarCamera(modelo.tam); aviso.textContent = "Arraste para girar. Use a rolagem ou dois dedos para aproximar. Pré-visualização: a cor real pode variar um pouco."; canvas.focus({ preventScroll: true }); }
-      catch (e) { canvas.hidden = true; foto.hidden = false; aviso.textContent = "Não foi possível mostrar o 3D agora. Você ainda pode escolher a cor e adicionar."; }
-    } else if (produto.model) aviso.textContent = "Seu navegador não mostra o 3D. Você ainda pode escolher a cor e adicionar.";
+      catch (e) { canvas.hidden = true; foto.hidden = false; aviso.textContent = "Não foi possível mostrar o 3D agora. Você ainda pode escolher e adicionar."; }
+    } else if (produto.model) aviso.textContent = "Seu navegador não mostra o 3D. Você ainda pode escolher e adicionar.";
     cancelAnimationFrame(raf); raf = requestAnimationFrame(desenhar);
     $("[data-v3d-close]").focus({ preventScroll: true });
   }
   function fechar() { aberto = false; cancelAnimationFrame(raf); modal.hidden = true; document.body.classList.remove("is-v3d-open"); }
-  adicionar.addEventListener("click", () => { if (!produto || !cor) return; addToCart(produto.id, cor.name); fechar(); });
+  adicionar.addEventListener("click", () => { if (!produto || adicionar.disabled) return; addToCart(produto.id, corFinal()); fechar(); });
   modal.addEventListener("click", (e) => { if (e.target.closest("[data-v3d-close]")) fechar(); });
   document.addEventListener("keydown", (e) => { if (e.key === "Escape" && aberto) fechar(); });
   document.addEventListener("click", (e) => { const b = e.target.closest("[data-pick-color]"); if (b) abrir(b.dataset.pickColor); });

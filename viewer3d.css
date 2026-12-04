@@ -20,3 +20,7 @@ body.is-v3d-open { overflow: hidden; }
 @media (max-width: 720px) { .v3d-box { grid-template-columns: 1fr; } .v3d-stage { aspect-ratio: 1; min-height: 0; } .v3d-info h2 { font-size: 1.9rem; } }
 .v3d-stage [hidden], .v3d [hidden] { display: none !important; }
 .v3d-stage { overflow: hidden; }
+.v3d-grupos { display: flex; flex-wrap: wrap; gap: 8px; }
+.v3d-grupos button { min-height: 44px; padding: 0 14px 0 12px; border-radius: 999px; border: 1px solid var(--line); background: transparent; color: var(--text); font: inherit; display: inline-flex; align-items: center; gap: 8px; cursor: pointer; }
+.v3d-grupos button::before { content: ""; width: 16px; height: 16px; border-radius: 50%; background: var(--ponto, transparent); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.45); }
+.v3d-grupos button[aria-pressed="true"] { border-color: var(--yellow); color: var(--yellow); }
