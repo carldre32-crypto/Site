@@ -311,15 +311,26 @@ function productCardTemplate(product) {
   `;
 }
 
+const CATEGORY_ORDER = ["Natal", "Geek", "Utensílios", "Decoração", "Kpop", "Dummys", "Acessórios", "Kit Dummy Soldado"];
+
+function renderCategoryTabs() {
+  const tabs = document.querySelector("[data-category-tabs]");
+  if (!tabs) return;
+  const present = CATEGORY_ORDER.filter((name) => products.some((product) => product.category === name && !product.hiddenFromCatalog && !TEMPORARILY_HIDDEN_CATEGORIES.includes(name)));
+  tabs.hidden = present.length < 2;
+  tabs.innerHTML = ["Todos", ...present].map((name) => `<button class="category-tab" type="button" data-category-tab="${name}" aria-pressed="${name === selectedCategory}">${name}</button>`).join("");
+}
+
 function renderProducts(category = selectedCategory) {
   selectedCategory = category;
+  document.querySelectorAll("[data-category-tab]").forEach((tab) => tab.setAttribute("aria-pressed", String(tab.dataset.categoryTab === category)));
   if (!products.length) {
     productGrid.classList.remove("is-grouped");
     productGrid.innerHTML = '<p class="empty-results">Estamos atualizando o catálogo. Enquanto isso, fale com a gente pelo WhatsApp ou peça uma peça personalizada.</p>';
     return;
   }
   const query = searchInput ? searchInput.value : "";
-  const categoryOrder = ["Natal", "Geek", "Utensílios", "Decoração", "Kpop", "Dummys", "Acessórios", "Kit Dummy Soldado"];
+  const categoryOrder = CATEGORY_ORDER;
   const catalogProducts = products.filter((product) => !product.hiddenFromCatalog && !TEMPORARILY_HIDDEN_CATEGORIES.includes(product.category) && productMatchesSearch(product, query));
 
   if (category === "Todos") {
@@ -647,7 +658,12 @@ customForm.addEventListener("submit", async (event) => {
   }
 });
 
+renderCategoryTabs();
 renderProducts();
+document.querySelector("[data-category-tabs]")?.addEventListener("click", (event) => {
+  const tab = event.target.closest("[data-category-tab]");
+  if (tab) renderProducts(tab.dataset.categoryTab);
+});
 renderCart();
 
 const customWhatsappUrl = buildCustomWhatsAppUrl();

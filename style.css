@@ -197,3 +197,9 @@ button, .primary-link, .secondary-link, .whatsapp-inline, .whatsapp-button { cur
 input, textarea { font-weight: 400; }
 .custom-form input, .custom-form textarea, .checkout-form input, .checkout-form textarea { font-weight: 400; }
 .product-card:has(.kit-gallery) { grid-column: 1 / -1; width: 100%; max-width: 520px; justify-self: center; }
+
+.category-tabs { display: flex; gap: 10px; overflow-x: auto; padding: 2px 2px 14px; margin-bottom: 8px; scrollbar-width: thin; }
+.category-tabs[hidden] { display: none; }
+.category-tab { flex: 0 0 auto; min-height: 44px; padding: 0 20px; border-radius: 999px; border: 2px solid var(--line); background: var(--surface); color: var(--text); font: inherit; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; cursor: pointer; }
+.category-tab:hover { border-color: var(--yellow); }
+.category-tab[aria-pressed="true"] { background: var(--yellow); border-color: var(--yellow); color: var(--ink); }
