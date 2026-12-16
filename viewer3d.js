@@ -66,10 +66,11 @@
   }
   function hex2rgb(h) { const n = parseInt(h.slice(1), 16); return [(n >> 16 & 255) / 255, (n >> 8 & 255) / 255, (n & 255) / 255]; }
 
-  const NEUTRO = [0.72, 0.72, 0.72];
+  // Tons neutros diferentes por grupo, para as peças não se confundirem antes da escolha.
+  const NEUTROS = [[0.6, 0.6, 0.63], [0.95, 0.95, 0.95], [0.4, 0.4, 0.43]];
   function corDaParte(p) {
     if (p.c) return p.c;
-    if (produto.grupos) { const c = escolhas[p.g]; return c ? hex2rgb(c.hex) : NEUTRO; }
+    if (produto.grupos) { const c = escolhas[p.g]; return c ? hex2rgb(c.hex) : NEUTROS[p.g % NEUTROS.length]; }
     return hex2rgb((cor || produto.colors[0]).hex);
   }
   const corFinal = () => produto.grupos ? produto.grupos.map((n, i) => n + ": " + escolhas[i].name).join(", ") : (cor ? cor.name : "");
