@@ -342,7 +342,7 @@ function getCartTotal() {
 
 function productCardTemplate(product) {
   return `
-    <article class="product-card">
+    <article class="product-card" id="produto-${product.id}">
       <div class="product-image">
         <img src="${product.image}" alt="${product.name}" loading="lazy">
       </div>
@@ -738,6 +738,19 @@ customForm.addEventListener("submit", async (event) => {
 
 renderCategoryTabs();
 renderProducts();
+
+// Link direto de um produto (usado pelo catálogo do Facebook): /?produto=ID
+(function abrirProdutoDoLink() {
+  const id = new URLSearchParams(location.search).get("produto");
+  if (!id) return;
+  const card = document.getElementById("produto-" + id);
+  if (!card) return;
+  setTimeout(() => {
+    card.scrollIntoView({ block: "center" });
+    card.classList.add("product-destaque");
+    setTimeout(() => card.classList.remove("product-destaque"), 4000);
+  }, 300);
+})();
 document.querySelector("[data-category-tabs]")?.addEventListener("click", (event) => {
   const tab = event.target.closest("[data-category-tab]");
   if (tab) renderProducts(tab.dataset.categoryTab);

@@ -203,3 +203,5 @@ input, textarea { font-weight: 400; }
 .category-tab { flex: 0 0 auto; min-height: 44px; padding: 0 20px; border-radius: 999px; border: 2px solid var(--line); background: var(--surface); color: var(--text); font: inherit; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; cursor: pointer; }
 .category-tab:hover { border-color: var(--yellow); }
 .category-tab[aria-pressed="true"] { background: var(--yellow); border-color: var(--yellow); color: var(--ink); }
+
+.product-card.product-destaque { outline: 3px solid var(--yellow); outline-offset: 4px; transition: outline-color .4s; }
