@@ -5,11 +5,20 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" content="Catálogo de impressão 3D da Apex 3D com carrinho de pedidos e finalização pelo WhatsApp via Pix.">
   <title>Apex 3D Impressões | Catálogo</title>
+  <link rel="icon" href="marca/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="marca/icone-180.png">
+  <meta name="theme-color" content="#030303">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Apex 3D Impressões">
+  <meta property="og:description" content="Impressão 3D feita sob pedido. Escolha a peça, a cor e veja em 3D antes de pedir.">
+  <meta property="og:url" content="https://apex3d.art.br/">
+  <meta property="og:image" content="https://apex3d.art.br/marca/compartilhar.png">
+  <meta property="og:locale" content="pt_BR">
+  <meta name="twitter:card" content="summary_large_image">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Outfit:wght@400..900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=20261203b">
-  <link rel="stylesheet" href="natal.css?v=1">
+  <link rel="stylesheet" href="style.css?v=20270101">
   <link rel="stylesheet" href="viewer3d.css?v=3">
 </head>
 <body>
@@ -33,56 +42,20 @@
   </header>
 
   <main>
-    <div class="natal-luzes" data-natal aria-hidden="true" hidden><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
-    <section class="natal-faixa" data-natal aria-labelledby="natal-titulo" hidden>
-      <div class="natal-neve" data-natal-neve aria-hidden="true"></div>
-      <h2 id="natal-titulo">🎄 Natal Apex 3D</h2>
-      <p>Presentes feitos em 3D, sob pedido. Conte sua ideia e combine uma peça especial para este Natal.</p>
-      <p class="natal-contagem" data-natal-contagem></p>
-      <div class="natal-acao"><a href="#personalizado">Pedir um presente personalizado</a></div>
-      <small>Entrega antes do Natal sujeita à disponibilidade de produção. Confirme o prazo pelo WhatsApp.</small>
-    </section>
     <section class="hero" id="inicio">
       <div class="hero-content">
         <h1>Impressão 3D feita sob pedido</h1>
-        <p class="hero-copy">Colecionáveis, dummies articulados, decoração e presentes. Escolha no catálogo ou envie a sua ideia.</p>
+        <p class="hero-copy">Escolha a peça, mude a cor e veja em 3D antes de pedir. Ou envie a sua ideia.</p>
         <div class="hero-actions">
           <a class="primary-link" href="#catalogo">Ver catálogo</a>
-          <a class="secondary-link" href="#personalizado">Pedir uma peça personalizada</a>
+          <a class="secondary-link" href="#personalizado">Peça personalizada</a>
         </div>
       </div>
+      <img class="hero-peca" src="marca/destaque.webp" alt="Alce e rena impressos em 3D com textura de tricô e crochê" width="1100" height="900">
     </section>
 
     <section class="payment-note" aria-label="Informação sobre pagamento">
-      <strong>Importante:</strong>
-      <span>Os pedidos são feitos pelo site para facilitar a organização. O pagamento será combinado depois pelo WhatsApp via Pix.</span>
-    </section>
-
-    <section class="color-note" aria-label="Cores disponíveis">
-      <strong>Cores disponíveis</strong>
-      <div class="color-swatches">
-        <span style="--swatch: #ffffff">Branco</span>
-        <span style="--swatch: #080808">Preto</span>
-        <span style="--swatch: #2f7df6">Azul</span>
-        <span style="--swatch: #ff8fc7">Rosa</span>
-        <span style="--swatch: #2fbe63">Verde</span>
-        <span style="--swatch: #ffd318">Amarelo</span>
-        <span style="--swatch: #8b5cf6">Lavanda</span>
-        <span style="--swatch: #ef3030">Vermelho</span>
-      </div>
-      <small>Em decoração e utensílios, se a foto aparecer em cinza, faremos em preto.</small>
-    </section>
-
-    <section class="intro-section" id="pedido">
-      <div>
-        <h2>Como funciona</h2>
-        <p>Escolha as peças, envie o pedido e finalize pelo WhatsApp.</p>
-      </div>
-      <ol class="steps" aria-label="Etapas do pedido">
-        <li><span>1</span>Adicione produtos ao carrinho.</li>
-        <li><span>2</span>Preencha seus dados para orçamento e entrega.</li>
-        <li><span>3</span>Combine o Pix e detalhes finais pelo WhatsApp.</li>
-      </ol>
+      <span>Monte o pedido aqui. O pagamento é por Pix, combinado depois pelo WhatsApp.</span>
     </section>
 
     <section class="catalog-section" id="catalogo">
@@ -102,6 +75,18 @@
       <div class="category-tabs" data-category-tabs role="group" aria-label="Categorias" hidden></div>
 
       <div class="product-grid" data-product-grid aria-live="polite"></div>
+    </section>
+
+    <section class="intro-section" id="pedido">
+      <div>
+        <h2>Como funciona</h2>
+        <p>Escolha as peças, envie o pedido e finalize pelo WhatsApp.</p>
+      </div>
+      <ol class="steps" aria-label="Etapas do pedido">
+        <li><span>1</span>Adicione produtos ao carrinho.</li>
+        <li><span>2</span>Preencha seus dados para orçamento e entrega.</li>
+        <li><span>3</span>Combine o Pix e detalhes finais pelo WhatsApp.</li>
+      </ol>
     </section>
 
     <section class="custom-section" id="personalizado">
@@ -162,7 +147,7 @@
         <div>
           <h2 id="cart-title">Carrinho</h2>
         </div>
-        <button class="icon-button" type="button" data-close-cart aria-label="Fechar carrinho">x</button>
+        <button class="icon-button" type="button" data-close-cart aria-label="Fechar carrinho">×</button>
       </div>
 
       <div class="cart-items" data-cart-items></div>
@@ -216,18 +201,23 @@
     <div>
       <img src="logo-apex-completo.png" alt="Apex 3D Impressões">
     </div>
-    <p>Pedidos sob encomenda organizados pelo site. Processo, prazo, pagamento e produção combinados pelo WhatsApp.</p>
+    <div class="footer-contato">
+      <h2>Contato</h2>
+      <a href="#" target="_blank" rel="noopener" data-footer-whatsapp>WhatsApp (91) 98413-6534</a>
+      <a href="mailto:apex3dart2026@gmail.com">apex3dart2026@gmail.com</a>
+      <p>Peças sob encomenda. Prazo, entrega e pagamento combinados pelo WhatsApp.</p>
+    </div>
   </footer>
 
   <a class="floating-whatsapp" href="#" target="_blank" rel="noopener" aria-label="Chamar a Apex 3D no WhatsApp" data-floating-whatsapp>
+    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 2a9.9 9.9 0 0 0-8.5 15L2 22l5.2-1.4A10 10 0 1 0 12 2Zm0 18.200a8.200 8.200 0 0 1-4.200-1.150l-.3-.18-3.080.81.82-3-.2-.31A8.200 8.200 0 1 1 12 20.200Zm4.500-6.130c-.25-.12-1.460-.72-1.690-.8-.23-.08-.39-.12-.56.13-.16.24-.64.8-.78.960-.14.17-.29.19-.53.06-.25-.12-1.040-.38-1.980-1.220a7.400 7.400 0 0 1-1.370-1.700c-.14-.25 0-.38.11-.5l.37-.43c.12-.14.16-.25.25-.41.08-.17.04-.31-.02-.43-.06-.13-.56-1.340-.76-1.840-.2-.48-.41-.42-.56-.42h-.47c-.17 0-.43.06-.66.3-.22.25-.86.85-.86 2.070s.89 2.400 1.010 2.560c.13.17 1.750 2.670 4.240 3.740.59.26 1.050.41 1.410.52.6.19 1.140.16 1.560.1.48-.07 1.460-.6 1.670-1.170.2-.58.2-1.070.14-1.180-.06-.1-.22-.16-.47-.28Z"/></svg>
     <span>WhatsApp</span>
   </a>
 
-  <script src="produtos.js"></script>
-  <script src="script.js?v=20270101b"></script>
+  <script src="produtos.js?v=20270101"></script>
+  <script src="script.js?v=20270101c"></script>
   <script src="render3d.js?v=1"></script>
   <script src="viewer3d.js?v=4"></script>
-  <script src="natal.js?v=1"></script>
 </body>
 </html>
 

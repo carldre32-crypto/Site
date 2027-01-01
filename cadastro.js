@@ -2,12 +2,11 @@
 // guardada só neste aparelho e criptografada com o login e a senha.
 (function () {
   const REPO = "carldre32-crypto/site", RAMO = "main", SITE = "https://apex3d.art.br/", COFRE = "apex-cofre", SHOPEE = "apex-shopee", PLANILHA = "apex-shopee-planilha";
-  const CORES = [["Amarelo", "#ffde0a"], ["Verde", "#2b8c18"], ["Vermelho", "#cc2b2b"], ["Azul", "#142c85"], ["Branco", "#ffffff"], ["Cinza", "#8a8585"], ["Bege", "#bf9063"], ["Preto", "#000000"], ["Rosa", "#b52c82"]].map(([name, hex]) => ({ name, hex }));
   const CATEGORIAS = ["Natal", "Geek", "Utensílios", "Decoração", "Kpop", "Dummys", "Acessórios", "Kit Dummy Soldado"];
   const TONS = ["#9999a1", "#f2f2f2", "#5c5c64", "#c9b27a", "#7a9cc9", "#c97a8f"];
   const $ = (s) => document.querySelector(s);
   const el = (tag, props = {}, ...filhos) => { const e = Object.assign(document.createElement(tag), props); e.append(...filhos); return e; };
-  let chave = "", produtos = [], versao = "";
+  let chave = "", produtos = [], cores = [], versao = "";
 
   const avisar = (onde, texto, erro = false) => { onde.textContent = texto; onde.classList.toggle("erro", erro); };
   const msg = (texto, erro) => { avisar($("#msg"), texto, erro); if (texto) $("#msg").scrollIntoView({ block: "center" }); };
@@ -71,7 +70,7 @@
   async function lerProdutos() {
     versao = (await api("/git/ref/heads/" + RAMO)).object.sha;
     const arq = await api("/contents/produtos.js?ref=" + versao), texto = new TextDecoder().decode(deB64(arq.content.replace(/\s/g, "")));
-    produtos = JSON.parse(texto.slice(texto.indexOf("["), texto.lastIndexOf("]") + 1));
+    [produtos, cores] = texto.split("\nconst coresDaLoja = ").map((t) => JSON.parse(t.slice(t.indexOf("["), t.lastIndexOf("]") + 1)));
   }
   // Um único commit com a lista e os arquivos. "mudar" recebe sempre a lista mais recente do site.
   async function publicar(mudar, titulo, arquivos = []) {
@@ -80,7 +79,7 @@
     for (let tentativa = 1; ; tentativa++) {
       await lerProdutos(); mudar(produtos);
       const pai = await api("/git/commits/" + versao);
-      const arvore = await api("/git/trees", { base_tree: pai.tree.sha, tree: [...novos, { path: "produtos.js", mode: "100644", type: "blob", content: "const products = " + JSON.stringify(produtos, null, 2) + ";\n" }] });
+      const arvore = await api("/git/trees", { base_tree: pai.tree.sha, tree: [...novos, { path: "produtos.js", mode: "100644", type: "blob", content: "const products = " + JSON.stringify(produtos, null, 2) + ";\nconst coresDaLoja = " + JSON.stringify(cores, null, 2) + ";\n" }] });
       const c = await api("/git/commits", { message: titulo, tree: arvore.sha, parents: [versao] });
       try { await api("/git/refs/heads/" + RAMO, { sha: c.sha, force: false }, "PATCH"); versao = c.sha; break; }
       catch (e) { if (e.status !== 422 || tentativa === 3) throw e; } // alguém publicou no meio: refaz sobre a versão nova
@@ -92,13 +91,13 @@
   let mudou = false;
   window.addEventListener("beforeunload", (e) => { if (mudou) e.preventDefault(); });
   function aba(nome) {
-    for (const n of ["lista", "form", "shopee"]) $("#aba-" + n).hidden = n !== nome;
+    for (const n of ["lista", "form", "cores", "shopee"]) $("#aba-" + n).hidden = n !== nome;
     document.querySelectorAll("[data-aba]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.aba === nome)));
   }
   document.querySelectorAll("[data-aba]").forEach((b) => b.addEventListener("click", () => {
-    if (b.dataset.aba === "form" && !$("#aba-form").hidden) return;
-    if (mudou && !$("#aba-form").hidden && !confirm("Sair sem publicar este produto?")) return;
-    msg(""); if (b.dataset.aba === "form") preencher(null); else mudou = false; aba(b.dataset.aba);
+    const nome = b.dataset.aba; if (!$("#aba-" + nome).hidden) return;
+    if (mudou && !confirm("Sair sem publicar o que você mudou?")) return;
+    msg(""); mudou = false; if (nome === "form") preencher(null); if (nome === "cores") abrirCores(); aba(nome);
   }));
   async function abrirPainel() { await lerProdutos(); tela("painel"); aba("lista"); listar(); await abrirShopee(); }
   const reais = (n) => typeof n === "number" ? n.toLocaleString("pt-BR", { style: "currency", currency: "BRL" }) : "Sob consulta";
@@ -131,10 +130,10 @@
     editando = p; form.reset(); fotoNova = null; mudou = false;
     $("#form-titulo").textContent = p ? "Editar produto" : "Novo produto";
     $("#foto-previa").hidden = !p; if (p) $("#foto-previa").src = doSite(p.image);
-    paleta = CORES.slice();
+    paleta = cores.map(({ name, hex }) => ({ name, hex }));
     for (const c of produtos.flatMap((x) => x.colors || [])) if (!paleta.some((x) => x.name === c.name)) paleta.push(c);
     if (p && p.colors) paleta = paleta.map((c) => p.colors.find((x) => x.name === c.name) || c);
-    escolhidas = new Set((p && p.colors || CORES).map((c) => c.name));
+    escolhidas = new Set((p && p.colors || cores).map((c) => c.name));
     if (p) { form.nome.value = p.name; form.categoria.value = p.category; form.preco.value = typeof p.price === "number" ? String(p.price).replace(".", ",") : ""; form.descricao.value = p.description; form.escondido.checked = !!p.hiddenFromCatalog; form.modo.value = p.grupos ? "partes" : p.colors ? "unica" : "fixa"; form.partes.value = (p.grupos || []).join(", "); }
     usar3D(null); modeloPath = p && p.model || ""; pincel = 0; atualizarCores();
     if (modeloPath) { const n = pedido3d; baixarModelo(doSite(modeloPath)).then(([info, buf]) => { if (n === pedido3d) usar3D({ info, buf }, true); }).catch(() => { if (n === pedido3d) msg("Não consegui abrir o 3D deste produto agora. Se publicar, ele continua como está.", true); }); }
@@ -142,7 +141,7 @@
 
   function atualizarCores() {
     $("#campo-partes").hidden = modo() !== "partes"; $("#campo-cores").hidden = modo() === "fixa";
-    $("#cores").replaceChildren(...paleta.map((c) => { const b = el("button", { type: "button", textContent: c.name }); b.style.setProperty("--swatch", c.hex); b.setAttribute("aria-pressed", String(escolhidas.has(c.name))); b.onclick = () => { mudou = true; if (!escolhidas.delete(c.name)) escolhidas.add(c.name); atualizarCores(); }; return b; }));
+    $("#cores").replaceChildren(...paleta.map((c) => { const b = el("button", { type: "button", textContent: c.name + (acabou(c) ? " (acabou)" : "") }); b.style.setProperty("--swatch", c.hex); b.setAttribute("aria-pressed", String(escolhidas.has(c.name))); b.onclick = () => { mudou = true; if (!escolhidas.delete(c.name)) escolhidas.add(c.name); atualizarCores(); }; return b; }));
     // pincéis: as partes que o cliente colore e, depois, as cores fixas
     const livres = modo() === "partes" ? partes() : modo() === "unica" ? ["Cor que o cliente escolher"] : [];
     const lista = [...livres.map((nome, g) => ({ nome, g, hex: TONS[g % TONS.length] })), ...paleta.map((c) => ({ nome: (livres.length ? "Sempre " : "") + c.name, c: c.hex, hex: c.hex }))];
@@ -155,8 +154,8 @@
   $("#nova-cor").addEventListener("click", () => {
     const campo = $("#nova-cor-nome"), name = limpar(campo.value), hex = $("#nova-cor-hex").value; if (!name) return campo.focus();
     const i = paleta.findIndex((c) => c.name.toLowerCase() === name.toLowerCase());
-    if (i >= 0) { escolhidas.delete(paleta[i].name); paleta[i] = { name, hex }; } else paleta.push({ name, hex });
-    escolhidas.add(name); campo.value = ""; mudou = true; atualizarCores();
+    if (i >= 0) paleta[i] = { name: paleta[i].name, hex }; else paleta.push({ name, hex });
+    escolhidas.add(i >= 0 ? paleta[i].name : name); campo.value = ""; mudou = true; atualizarCores();
   });
 
   form.foto.addEventListener("change", async () => {
@@ -182,7 +181,7 @@
   function corPeca(_, i) {
     const p = m3d.info.partes[i]; if (p.c) return hex2rgb(p.c);
     if (modo() === "fixa") return hex2rgb("#8a8585");
-    if (modo() === "unica") return hex2rgb((paleta.find((c) => escolhidas.has(c.name)) || CORES[5]).hex);
+    if (modo() === "unica") return hex2rgb((paleta.find((c) => escolhidas.has(c.name)) || { hex: "#8a8585" }).hex);
     return hex2rgb(TONS[(p.g || 0) % TONS.length]);
   }
   (function quadro(t) { requestAnimationFrame(quadro); if (desenho && canvas.clientWidth) visor.pintar(desenho, corPeca, t || 0); })(0);
@@ -210,11 +209,11 @@
   async function salvar() {
     const falta = (texto) => { throw new Error(texto); };
     const nome = limpar(form.nome.value), categoria = limpar(form.categoria.value), descricao = limpar(form.descricao.value), bruto = form.preco.value.replace(/[R$\s]/g, "");
-    const preco = Number(bruto.includes(",") ? bruto.replace(/\./g, "").replace(",", ".") : bruto), cores = modo() === "fixa" ? [] : paleta.filter((c) => escolhidas.has(c.name)), grupos = partes();
+    const preco = Number(bruto.includes(",") ? bruto.replace(/\./g, "").replace(",", ".") : bruto), coresItem = modo() === "fixa" ? [] : paleta.filter((c) => escolhidas.has(c.name)), grupos = partes();
     if (!nome) falta("Escreva o nome do produto."); if (!categoria) falta("Escolha a categoria.");
     if (!bruto || !(preco > 0)) falta("Escreva o preço, por exemplo 12,50."); if (!descricao) falta("Escreva a descrição.");
     if (!editando && !fotoNova) falta("Escolha uma foto.");
-    if (modo() !== "fixa" && !cores.length) falta("Marque pelo menos uma cor."); if (modo() === "partes" && grupos.length < 2) falta("Escreva o nome de pelo menos duas partes, separados por vírgula.");
+    if (modo() !== "fixa" && !coresItem.length) falta("Marque pelo menos uma cor."); if (modo() === "partes" && grupos.length < 2) falta("Escreva o nome de pelo menos duas partes, separados por vírgula.");
     if (new Set(grupos).size !== grupos.length) falta("Há duas partes com o mesmo nome.");
     if (m3d) {
       for (const p of m3d.info.partes) { if (modo() === "fixa") p.c = p.c || "#8a8585"; if ((p.g || 0) >= Math.max(1, grupos.length)) p.g = 0; }
@@ -227,14 +226,55 @@
     if (fotoNova) { image = `Fotos/produtos/${slug}-${marca}.jpg`; arquivos.push([image, fotoNova]); }
     if (m3d && (!original || retrato() !== original)) { model = `modelos/${slug}-${marca}`; arquivos.push([model + ".json", JSON.stringify(m3d.info)], [model + ".bin", m3d.buf]); }
     msg("Publicando... não feche a página.");
-    const novo = { ...(editando || {}), id, name: nome, category: categoria, price: preco, description: descricao, image, model, grupos, colors: cores, hiddenFromCatalog: form.escondido.checked };
+    const novo = { ...(editando || {}), id, name: nome, category: categoria, price: preco, description: descricao, image, model, grupos, colors: coresItem, hiddenFromCatalog: form.escondido.checked };
     for (const k of ["model", "hiddenFromCatalog"]) if (!novo[k]) delete novo[k]; for (const k of ["grupos", "colors"]) if (!novo[k].length) delete novo[k];
     const era = editando;
-    await publicar((l) => { if (era) l[l.indexOf(achar(l, id))] = novo; else l.unshift(novo); }, (era ? "Edita " : "Cadastra ") + nome, arquivos);
+    await publicar((l) => { if (era) l[l.indexOf(achar(l, id))] = novo; else l.unshift(novo); for (const c of coresItem) if (!cores.some((x) => x.name === c.name)) cores.push(c); }, (era ? "Edita " : "Cadastra ") + nome, arquivos);
     mudou = false; aba("lista"); msg(`"${nome}" publicado! Aparece no site em 1 a 10 minutos.`);
   }
 
+  /* ---- cores ---- */
+  const acabou = (c) => cores.some((x) => x.name === c.name && x.acabou);
+  let rascunho = [], tonsNovos = new Set(), emTodos = new Set();
+  function abrirCores() { rascunho = cores.map((c) => ({ ...c })); tonsNovos = new Set(); emTodos = new Set(); $("#cor-todos").checked = false; listarCores(); }
+  function listarCores() {
+    $("#cores-lista").replaceChildren(...rascunho.map((c) => {
+      const caixa = el("input", { type: "checkbox", checked: !c.acabou }), bola = el("span", { className: "cad-bola" }), usos = produtos.filter((p) => (p.colors || []).some((x) => x.name === c.name)).length, tirar = el("button", { type: "button", className: "cad-botao perigo", textContent: "Excluir" }), estado = el("small"), linha = el("div", { className: "cad-cor" }, el("label", { className: "cad-op" }, caixa, bola, el("span", {}, c.name, estado)), tirar);
+      const ver = () => { linha.classList.toggle("acabou", !!c.acabou); estado.textContent = (c.acabou ? "Acabou" : "Tenho") + (emTodos.has(c.name) ? " · entra em todos ao publicar" : ` · em ${usos} produto(s)`); };
+      bola.style.setProperty("--swatch", c.hex); tirar.setAttribute("aria-label", "Excluir " + c.name);
+      caixa.onchange = () => { mudou = true; if (caixa.checked) delete c.acabou; else c.acabou = true; ver(); };
+      tirar.onclick = () => { if (usos) return msg(`${c.name} está em ${usos} produto(s). Desmarque como acabada ou tire de cada produto antes de excluir.`, true); mudou = true; rascunho.splice(rascunho.indexOf(c), 1); emTodos.delete(c.name); msg(""); listarCores(); };
+      ver(); return linha;
+    }));
+  }
+  $("#form-cor").addEventListener("submit", (e) => {
+    e.preventDefault(); const campo = $("#cor-nome"), name = limpar(campo.value), hex = $("#cor-hex").value; if (!name) return campo.focus();
+    const igual = rascunho.find((c) => c.name.toLowerCase() === name.toLowerCase());
+    if (igual) { igual.hex = hex; tonsNovos.add(igual.name); } else rascunho.push({ name, hex });
+    if ($("#cor-todos").checked) emTodos.add(igual ? igual.name : name);
+    campo.value = ""; mudou = true; msg(""); listarCores();
+  });
+  $("#salvar-cores").addEventListener("click", (e) => comBotao(e.target, $("#msg"), async () => {
+    if ($("#cor-nome").value.trim()) throw new Error("Você escreveu uma cor e não clicou em Adicionar.");
+    msg("Publicando... não feche a página.");
+    await publicar((l) => {
+      cores = rascunho.map((c) => ({ ...c }));
+      for (const p of l) for (const c of p.colors ? rascunho : []) {
+        const x = p.colors.find((y) => y.name === c.name);
+        if (x && tonsNovos.has(c.name)) x.hex = c.hex; else if (!x && emTodos.has(c.name)) p.colors.push({ name: c.name, hex: c.hex });
+      }
+    }, "Atualiza as cores");
+    mudou = false; abrirCores(); msg("Cores publicadas! Aparecem no site em 1 a 10 minutos.");
+  }));
+
   /* ---- Shopee ---- */
+  // Cor que acabou não vai para a planilha.
+  function linhasDe(p) {
+    const colors = (p.colors || []).filter((c) => !acabou(c)), semCor = p.colors && !colors.length;
+    const r = Arquivos.linhasShopee(semCor || !p.colors ? { ...p, colors: undefined, grupos: undefined } : { ...p, colors }, sh.itens[p.id] || {}, sh.comuns, SITE);
+    if (semCor) r.erros.push("ter alguma cor disponível");
+    return r;
+  }
   // shortcut: peso, medidas e estoque ficam só neste aparelho; passar para produtos.js se for exportar de vários.
   let plan = null, sh = { comuns: { fiscal: {} }, itens: {} }; const marcados = new Set();
   try { sh = { ...sh, ...JSON.parse(localStorage.getItem(SHOPEE) || "{}") }; } catch { /* começa do zero */ }
@@ -266,7 +306,7 @@
     $("#sh-lista").replaceChildren(...produtos.map((p) => {
       const d = sh.itens[p.id] = sh.itens[p.id] || {}, c = el("input", { type: "checkbox", checked: marcados.has(p.id) }), aviso = el("p", {}), campos = el("div", { className: "sh-campos" }, campo("Peso (kg)", d, "peso", { inputMode: "decimal", placeholder: "0,15" }), campo("Compr. (cm)", d, "comprimento", { inputMode: "decimal" }), campo("Largura (cm)", d, "largura", { inputMode: "decimal" }), campo("Altura (cm)", d, "altura", { inputMode: "decimal" }), campo("Estoque", d, "estoque", { inputMode: "numeric", placeholder: "igual ao geral" }), campo("Categoria", d, "categoria", { lista: "sh-categorias", placeholder: "igual à geral" }));
       const item = el("div", { className: "sh-item" }, el("label", { className: "cad-op" }, c, el("img", { src: doSite(p.image), alt: "", loading: "lazy" }), `${p.name} (${reais(p.price)})`), campos, aviso);
-      const ver = () => { const on = marcados.has(p.id), r = Arquivos.linhasShopee(p, d, sh.comuns, SITE); c.checked = on; campos.hidden = aviso.hidden = !on; item.classList.toggle("marcado", on); aviso.className = "sh-aviso" + (r.erros.length ? " falta" : ""); aviso.textContent = r.erros.length ? "Falta: " + r.erros.join(", ") + "." : [r.linhas.length > 1 ? r.linhas.length + " variações" : "Pronto", ...r.avisos].join(" · "); };
+      const ver = () => { const on = marcados.has(p.id), r = linhasDe(p); c.checked = on; campos.hidden = aviso.hidden = !on; item.classList.toggle("marcado", on); aviso.className = "sh-aviso" + (r.erros.length ? " falta" : ""); aviso.textContent = r.erros.length ? "Falta: " + r.erros.join(", ") + "." : [r.linhas.length > 1 ? r.linhas.length + " variações" : "Pronto", ...r.avisos].join(" · "); };
       c.onchange = () => { if (c.checked) marcados.add(p.id); else marcados.delete(p.id); conferir(); };
       checagens.push(ver); return item;
     }));
@@ -275,7 +315,7 @@
   }
   $("#sh-todos").addEventListener("change", (e) => { marcados.clear(); if (e.target.checked) produtos.forEach((p) => marcados.add(p.id)); conferir(); });
   $("#sh-baixar").addEventListener("click", (e) => comBotao(e.target, $("#sh-msg"), async () => {
-    const feitos = produtos.filter((p) => marcados.has(p.id)).map((p) => [p, Arquivos.linhasShopee(p, sh.itens[p.id] || {}, sh.comuns, SITE)]), ruins = feitos.filter(([, r]) => r.erros.length);
+    const feitos = produtos.filter((p) => marcados.has(p.id)).map((p) => [p, linhasDe(p)]), ruins = feitos.filter(([, r]) => r.erros.length);
     if (ruins.length) throw new Error("Complete antes de baixar:\n" + ruins.map(([p, r]) => `${p.name}: falta ${r.erros.join(", ")}`).join("\n"));
     const envio = Object.fromEntries(Object.keys(plan.modelo.colunas).filter((k) => k.startsWith("channel_id.")).map((k) => [k, "Ligado"])); // a Shopee exige um canal de envio
     const linhas = feitos.flatMap(([, r]) => r.linhas.map((l) => ({ ...envio, ...l }))), url = URL.createObjectURL(await Arquivos.preencherPlanilha(plan, linhas));

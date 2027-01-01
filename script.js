@@ -9,6 +9,14 @@ const CONFIG = {
 
 // Os produtos ficam em produtos.js, gravado pela página cadastro.html.
 
+// Cor marcada como acabada no cadastro some de todos os produtos; sem nenhuma cor, o produto fica indisponível.
+const coresAcabadas = new Set(coresDaLoja.filter((cor) => cor.acabou).map((cor) => cor.name));
+products.forEach((product) => {
+  if (!product.colors) return;
+  product.colors = product.colors.filter((cor) => !coresAcabadas.has(cor.name));
+  if (!product.colors.length) product.unavailable = true;
+});
+
 // Opcional: troca o nome exibido de um produto pelo id.
 const productTextOverrides = {};
 
@@ -117,35 +125,6 @@ function hasConsultationItems() {
   return getCartItems().some((item) => typeof item.product.price !== "number");
 }
 
-const PRODUCT_COLOR_SWATCHES = [
-  { name: "Branco", color: "#ffffff" },
-  { name: "Preto", color: "#080808" },
-  { name: "Azul", color: "#2f7df6" },
-  { name: "Rosa", color: "#ff8fc7" },
-  { name: "Verde", color: "#2fbe63" },
-  { name: "Amarelo", color: "#ffd318" },
-  { name: "Lavanda", color: "#8b5cf6" },
-  { name: "Vermelho", color: "#ef3030" }
-];
-
-function shouldShowProductColorSwatches(product) {
-  if (product.hideColorSwatches) return false;
-
-  const alwaysCustomizableCategories = ["Utensílios", "Acessórios", "Dummys", "Kit Dummy Soldado"];
-  if (alwaysCustomizableCategories.includes(product.category)) return true;
-
-  const searchableText = normalizeSearchText(`${product.name} ${product.description}`);
-  if (product.category === "Geek") {
-    return /balde|bucket|porta|holder|stand|suporte|knife|faca|batarang|blaster|custom|name|nome/.test(searchableText);
-  }
-
-  if (product.category === "Decoração") {
-    return /vaso|vase|flor|flower|bonsai|cubo|bowl|porta|holder|organizer|box|caixa/.test(searchableText);
-  }
-
-  return false;
-}
-
 function productColorSwatchesTemplate(product) {
   if (product.colors) {
     return `
@@ -153,12 +132,7 @@ function productColorSwatchesTemplate(product) {
           ${product.colors.map((swatch) => `<span style="--swatch: ${swatch.hex}" title="${swatch.name}"></span>`).join("")}
         </div>`;
   }
-  if (!shouldShowProductColorSwatches(product)) return "";
-
-  return `
-        <div class="product-palette" aria-label="Cores disponíveis para ${product.name}">
-          ${PRODUCT_COLOR_SWATCHES.map((swatch) => `<span style="--swatch: ${swatch.color}" title="${swatch.name}"></span>`).join("")}
-        </div>`;
+  return "";
 }
 
 function getCartTotal() {
@@ -207,14 +181,15 @@ function productCardTemplate(product) {
                 </button>
               `).join("")}
             </div>
-          ` : (product.colors || product.model ? `<button class="product-button" type="button" data-pick-color="${product.id}">${product.colors ? "Escolher cor" : "Ver em 3D"}</button>` : product.unavailable ? `<button class="product-button is-unavailable" type="button" disabled aria-disabled="true">Indisponível</button>` : `<button class="product-button" type="button" data-add-product="${product.id}">Adicionar</button>`)}
+          ` : (product.unavailable ? `<button class="product-button is-unavailable" type="button" disabled aria-disabled="true">Indisponível</button>` : product.colors || product.model ? `<button class="product-button" type="button" data-pick-color="${product.id}">${product.colors ? "Escolher cor" : "Ver em 3D"}</button>` : `<button class="product-button" type="button" data-add-product="${product.id}">Adicionar</button>`)}
         </div>
       </div>
     </article>
   `;
 }
 
-const CATEGORY_ORDER = [...new Set(["Natal", "Geek", "Utensílios", "Decoração", "Kpop", "Dummys", "Acessórios", "Kit Dummy Soldado", ...products.map((product) => product.category)])];
+// Natal abre o catálogo de outubro a dezembro e fecha no resto do ano.
+const CATEGORY_ORDER = [...new Set([...(new Date().getMonth() >= 9 ? ["Natal"] : []), "Geek", "Utensílios", "Decoração", "Kpop", "Dummys", "Acessórios", "Kit Dummy Soldado", ...products.map((product) => product.category).filter((name) => name !== "Natal"), "Natal"])];
 
 function renderCategoryTabs() {
   const tabs = document.querySelector("[data-category-tabs]");
@@ -573,46 +548,4 @@ renderCart();
 const customWhatsappUrl = buildCustomWhatsAppUrl();
 customWhatsappLink.href = customWhatsappUrl;
 floatingWhatsapp.href = customWhatsappUrl;
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+document.querySelector("[data-footer-whatsapp]").href = customWhatsappUrl;

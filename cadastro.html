@@ -7,8 +7,8 @@
   <meta name="referrer" content="no-referrer">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data: blob: https://raw.githubusercontent.com; connect-src 'self' https://api.github.com https://raw.githubusercontent.com; form-action 'none'; base-uri 'none'">
   <title>Área restrita</title>
-  <link rel="stylesheet" href="style.css?v=20261203b">
-  <link rel="stylesheet" href="cadastro.css?v=1">
+  <link rel="stylesheet" href="style.css?v=20270101">
+  <link rel="stylesheet" href="cadastro.css?v=2">
 </head>
 <body>
   <main class="cad">
@@ -55,6 +55,7 @@
       <nav class="category-tabs" aria-label="Seções">
         <button type="button" class="category-tab" data-aba="lista" aria-pressed="true">Produtos</button>
         <button type="button" class="category-tab" data-aba="form" aria-pressed="false">Novo produto</button>
+        <button type="button" class="category-tab" data-aba="cores" aria-pressed="false">Cores</button>
         <button type="button" class="category-tab" data-aba="shopee" aria-pressed="false">Exportar para Shopee</button>
       </nav>
       <p class="cad-msg" id="msg" role="status"></p>
@@ -105,6 +106,16 @@
         <button type="button" class="cad-link" id="cancelar">Cancelar</button>
       </form>
 
+      <div id="aba-cores" class="cad-caixa" hidden>
+        <h2>Minhas cores</h2>
+        <p class="cad-dica">Desmarque a cor que acabou: ela some de todos os produtos do site e da planilha da Shopee. Marque de novo quando comprar mais.</p>
+        <div id="cores-lista" class="cad-lista"></div>
+        <form id="form-cor" class="cad-novacor"><input id="cor-nome" placeholder="Nova cor, ex.: Lilás" aria-label="Nome da nova cor" maxlength="30"><input id="cor-hex" type="color" value="#8b5cf6" aria-label="Tom da nova cor"><button class="cad-botao">Adicionar</button></form>
+        <label class="cad-op"><input type="checkbox" id="cor-todos"> Pôr a nova cor em todos os produtos que têm escolha de cor</label>
+        <p class="cad-dica">Para corrigir o tom, adicione de novo com o mesmo nome.</p>
+        <button type="button" class="submit-order" id="salvar-cores">Publicar cores no site</button>
+      </div>
+
       <div id="aba-shopee" hidden>
         <div class="cad-caixa">
           <label>1. Planilha modelo da Shopee (Criação em massa, modelo básico)<input id="sh-arquivo" type="file" accept=".xlsx"></label>
@@ -125,6 +136,6 @@
   </main>
   <script src="render3d.js?v=1"></script>
   <script src="arquivos.js?v=1"></script>
-  <script src="cadastro.js?v=1"></script>
+  <script src="cadastro.js?v=2"></script>
 </body>
 </html>

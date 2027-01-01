@@ -674,3 +674,41 @@ const products = [
     ]
   }
 ];
+const coresDaLoja = [
+  {
+    "name": "Amarelo",
+    "hex": "#ffde0a"
+  },
+  {
+    "name": "Verde",
+    "hex": "#2b8c18"
+  },
+  {
+    "name": "Vermelho",
+    "hex": "#cc2b2b"
+  },
+  {
+    "name": "Azul",
+    "hex": "#142c85"
+  },
+  {
+    "name": "Branco",
+    "hex": "#ffffff"
+  },
+  {
+    "name": "Cinza",
+    "hex": "#8a8585"
+  },
+  {
+    "name": "Bege",
+    "hex": "#bf9063"
+  },
+  {
+    "name": "Preto",
+    "hex": "#000000"
+  },
+  {
+    "name": "Rosa",
+    "hex": "#b52c82"
+  }
+];
