@@ -1,0 +1,53 @@
+[hidden] { display: none !important; }
+.cad { max-width: 860px; margin: 0 auto; padding: 24px 16px 80px; display: grid; gap: 18px; }
+.cad h1 { font-size: 2.6rem; color: var(--yellow); }
+.cad h2 { font-size: 2rem; }
+.cad h3 { margin-top: 10px; }
+#tela-login, #tela-config { width: min(460px, 100%); margin: 6vh auto 0; display: grid; gap: 16px; }
+.cad-caixa, #sh-corpo { display: grid; gap: 16px; }
+.cad-caixa { background: var(--surface); border-radius: var(--radius); padding: clamp(16px, 4vw, 28px); }
+.cad label { display: grid; gap: 6px; font-weight: 650; font-size: .92rem; }
+.cad input:not([type="checkbox"], [type="radio"], [type="color"]), .cad textarea, .cad select { width: 100%; min-height: 46px; background: var(--paper); color: var(--text); border: 2px solid var(--line); border-radius: 10px; padding: 10px 12px; font: inherit; font-size: 1rem; font-weight: 400; }
+.cad label.cad-op { display: flex; align-items: center; gap: 10px; min-height: 44px; font-weight: 500; font-size: 1rem; }
+.cad-op input { width: 20px; height: 20px; accent-color: var(--yellow); flex: none; }
+.cad fieldset { border: 2px solid var(--line); border-radius: 12px; padding: 8px 14px 14px; margin: 0; min-width: 0; }
+.cad legend { font-weight: 650; padding: 0 6px; }
+.cad ol { margin: 10px 0 0; padding-left: 22px; line-height: 1.6; }
+.cad a { color: var(--yellow); text-decoration: underline; }
+.cad summary { cursor: pointer; min-height: 32px; color: var(--yellow); }
+.cad-duas { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; }
+.cad-topo { display: flex; justify-content: space-between; align-items: center; }
+#tela-painel { display: grid; gap: 14px; min-width: 0; }
+.cad-botao { min-height: 44px; padding: 0 16px; border-radius: 999px; border: 2px solid var(--line); background: transparent; color: var(--text); font-weight: 600; }
+.cad-botao:hover { border-color: var(--yellow); }
+.cad-botao.perigo { color: var(--danger); }
+.cad-link { background: none; border: 0; color: var(--muted); text-decoration: underline; min-height: 44px; }
+.cad .submit-order:hover { background: var(--white); color: var(--ink); }
+.cad-msg:empty { display: none; }
+.cad-msg { white-space: pre-line; line-height: 1.5; padding: 12px 14px; border-radius: 10px; background: #3d3624; }
+.cad-msg.erro { background: #4a2224; }
+.cad-dica { color: var(--muted); font-size: .9rem; line-height: 1.5; }
+.cad-lista { display: grid; gap: 10px; }
+.cad-item { display: grid; grid-template-columns: 64px minmax(0, 1fr) auto; gap: 14px; align-items: center; background: var(--surface); border-radius: 12px; padding: 10px; }
+.cad-item img, .sh-item img { width: 64px; height: 64px; object-fit: cover; border-radius: 8px; }
+.cad-item small { color: var(--muted); display: block; margin-top: 4px; }
+.cad-acoes { display: flex; flex-wrap: wrap; gap: 8px; }
+.cad-foto { width: 160px; height: 160px; object-fit: cover; border-radius: 10px; }
+.cad-cores { display: flex; flex-wrap: wrap; gap: 8px; }
+.cad-cores button { min-height: 44px; display: inline-flex; align-items: center; gap: 8px; padding: 0 14px 0 10px; border-radius: 999px; border: 2px solid var(--line); background: transparent; color: var(--text); }
+.cad-cores button::before { content: ""; width: 22px; height: 22px; border-radius: 50%; background: var(--swatch); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .45); }
+.cad-cores button[aria-pressed="true"] { border-color: var(--yellow); background: #3d3624; }
+.cad-novacor { display: grid; grid-template-columns: minmax(0, 1fr) 52px auto; gap: 8px; margin-top: 12px; }
+.cad-novacor input[type="color"] { width: 52px; height: 46px; padding: 2px; border: 2px solid var(--line); border-radius: 10px; background: var(--paper); }
+#bloco-3d { display: grid; gap: 12px; }
+.v3d-stage { background: radial-gradient(circle, #5c5c63, #2a2a2e 75%); overflow: hidden; }
+.cad-palco { width: min(100%, 460px); aspect-ratio: 1; border-radius: 12px; }
+.cad-palco canvas { width: 100%; height: 100%; touch-action: none; cursor: grab; display: block; }
+#sh-lista { display: grid; gap: 10px; }
+.sh-item { border: 2px solid var(--line); border-radius: 12px; padding: 10px; display: grid; gap: 10px; }
+.sh-item.marcado { border-color: var(--yellow); }
+.sh-campos { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 8px; }
+.sh-campos label { font-size: .82rem; }
+.sh-aviso { color: var(--yellow); font-size: .88rem; }
+.sh-aviso.falta { color: var(--danger); }
+@media (max-width: 560px) { .cad-item { grid-template-columns: 64px minmax(0, 1fr); } .cad-item .cad-acoes { grid-column: 1 / -1; } }

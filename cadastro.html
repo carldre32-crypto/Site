@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data: blob: https://raw.githubusercontent.com; connect-src 'self' https://api.github.com https://raw.githubusercontent.com; form-action 'none'; base-uri 'none'">
+  <title>Área restrita</title>
+  <link rel="stylesheet" href="style.css?v=20261203b">
+  <link rel="stylesheet" href="cadastro.css?v=1">
+</head>
+<body>
+  <main class="cad">
+    <section id="tela-login" hidden>
+      <h1>Área restrita</h1>
+      <form id="form-login" class="cad-caixa">
+        <label>Login<input name="usuario" autocomplete="username" required></label>
+        <label>Senha<input name="senha" type="password" autocomplete="current-password" required></label>
+        <button class="submit-order">Entrar</button>
+        <button type="button" class="cad-link" id="esqueci">Esqueci a senha ou quero trocar a chave</button>
+        <p class="cad-msg" role="alert"></p>
+      </form>
+    </section>
+
+    <section id="tela-config" hidden>
+      <h1>Primeiro acesso</h1>
+      <form id="form-config" class="cad-caixa">
+        <p>Faça isto uma vez em cada aparelho. Você vai precisar de uma <strong>chave do GitHub</strong>, que é o que permite alterar o site.</p>
+        <details>
+          <summary>Como criar a chave (passo a passo)</summary>
+          <ol>
+            <li>Entre na sua conta do GitHub e abra <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">esta página</a>.</li>
+            <li>Em <b>Token name</b>, escreva <i>Cadastro do site</i>.</li>
+            <li>Em <b>Expiration</b>, escolha a validade. Quando vencer, crie outra e repita este passo.</li>
+            <li>Em <b>Repository access</b>, marque <b>Only select repositories</b> e escolha só o repositório <b>site</b>.</li>
+            <li>Em <b>Permissions</b>, adicione <b>Contents</b> e mude para <b>Read and write</b>. Não marque mais nada.</li>
+            <li>Clique em <b>Generate token</b>, copie o código e cole aqui embaixo.</li>
+          </ol>
+        </details>
+        <label>Chave do GitHub<input name="chave" type="password" autocomplete="off" required></label>
+        <label>Crie um login<input name="usuario" autocomplete="username" required></label>
+        <label>Crie uma senha (10 letras ou mais)<input name="senha" type="password" minlength="10" autocomplete="new-password" required></label>
+        <label>Repita a senha<input name="senha2" type="password" minlength="10" autocomplete="new-password" required></label>
+        <button class="submit-order">Salvar e entrar</button>
+        <p class="cad-msg" role="alert"></p>
+      </form>
+    </section>
+
+    <section id="tela-painel" hidden>
+      <header class="cad-topo">
+        <h1>Produtos</h1>
+        <button type="button" class="cad-botao" id="sair">Sair</button>
+      </header>
+      <nav class="category-tabs" aria-label="Seções">
+        <button type="button" class="category-tab" data-aba="lista" aria-pressed="true">Produtos</button>
+        <button type="button" class="category-tab" data-aba="form" aria-pressed="false">Novo produto</button>
+        <button type="button" class="category-tab" data-aba="shopee" aria-pressed="false">Exportar para Shopee</button>
+      </nav>
+      <p class="cad-msg" id="msg" role="status"></p>
+
+      <div id="aba-lista" class="cad-lista"></div>
+
+      <form id="aba-form" class="cad-caixa" hidden novalidate>
+        <h2 id="form-titulo">Novo produto</h2>
+        <label>Nome<input name="nome" maxlength="120" required></label>
+        <div class="cad-duas">
+          <label>Categoria<input name="categoria" list="categorias" required placeholder="Escolha ou escreva uma nova"></label>
+          <label>Preço (R$)<input name="preco" inputmode="decimal" placeholder="12,50" required></label>
+        </div>
+        <datalist id="categorias"></datalist>
+        <label>Descrição<textarea name="descricao" rows="4" maxlength="4000" required></textarea></label>
+        <label>Foto<input name="foto" type="file" accept="image/*"></label>
+        <img id="foto-previa" class="cad-foto" alt="Foto do produto" hidden>
+
+        <fieldset>
+          <legend>A cor deste item</legend>
+          <label class="cad-op"><input type="radio" name="modo" value="fixa" checked> Não muda: vai como na foto</label>
+          <label class="cad-op"><input type="radio" name="modo" value="unica"> O cliente escolhe uma cor</label>
+          <label class="cad-op"><input type="radio" name="modo" value="partes"> O cliente escolhe a cor de cada parte</label>
+        </fieldset>
+        <label id="campo-partes" hidden>Nome das partes, separados por vírgula<input name="partes" placeholder="Letras grandes, Nome em cursiva"></label>
+        <fieldset id="campo-cores" hidden>
+          <legend>Cores que o cliente pode escolher</legend>
+          <div id="cores" class="cad-cores"></div>
+          <div class="cad-novacor"><input id="nova-cor-nome" placeholder="Outra cor, ex.: Lilás" aria-label="Nome da nova cor" maxlength="30"><input id="nova-cor-hex" type="color" value="#8b5cf6" aria-label="Tom da nova cor"><button type="button" class="cad-botao" id="nova-cor">Adicionar cor</button></div>
+        </fieldset>
+
+        <label>Modelo 3D (opcional, .stl ou .3mf)<input name="modelo" type="file" accept=".stl,.3mf"></label>
+        <div id="bloco-3d" hidden>
+          <p class="cad-dica" id="dica-3d"></p>
+          <div id="pinceis" class="cad-cores" role="group" aria-label="Pintar peça com"></div>
+          <div class="v3d-stage cad-palco"><canvas id="previa-3d" tabindex="0" aria-label="Prévia 3D. Arraste ou use as setas para girar. Toque numa peça para pintar."></canvas></div>
+          <div class="cad-acoes">
+            <button type="button" class="cad-botao" data-giro="x">Tombar para frente</button>
+            <button type="button" class="cad-botao" data-giro="y">Virar de lado</button>
+            <button type="button" class="cad-botao" data-giro="z">Rodar</button>
+            <button type="button" class="cad-botao" id="pintar-tudo">Pintar tudo</button>
+            <button type="button" class="cad-botao" id="tirar-3d">Tirar o 3D</button>
+          </div>
+        </div>
+
+        <label class="cad-op"><input type="checkbox" name="escondido"> Esconder do site por enquanto</label>
+        <button class="submit-order" id="publicar">Publicar no site</button>
+        <button type="button" class="cad-link" id="cancelar">Cancelar</button>
+      </form>
+
+      <div id="aba-shopee" hidden>
+        <div class="cad-caixa">
+          <label>1. Planilha modelo da Shopee (Criação em massa, modelo básico)<input id="sh-arquivo" type="file" accept=".xlsx"></label>
+          <p class="cad-dica" id="sh-estado">Baixe na Central do Vendedor e escolha aqui. Ela fica guardada neste aparelho; troque quando a Shopee pedir uma versão nova.</p>
+          <div id="sh-corpo" hidden>
+            <h3>2. Valores que valem para todos</h3>
+            <div class="cad-duas" id="sh-comuns"></div>
+            <datalist id="sh-categorias"></datalist>
+            <h3>3. O que você quer exportar</h3>
+            <label class="cad-op"><input type="checkbox" id="sh-todos"> Selecionar todos</label>
+            <div id="sh-lista"></div>
+            <button type="button" class="submit-order" id="sh-baixar">Baixar planilha preenchida</button>
+            <p class="cad-msg" id="sh-msg" role="status"></p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+  <script src="render3d.js?v=1"></script>
+  <script src="arquivos.js?v=1"></script>
+  <script src="cadastro.js?v=1"></script>
+</body>
+</html>

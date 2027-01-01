@@ -6,7 +6,8 @@ Site estático em HTML, CSS e JavaScript para catálogo com carrinho de pedidos.
 
 - `index.html`: estrutura da página, carrinho e formulário.
 - `style.css`: visual, responsividade e animações.
-- `script.js`: produtos, carrinho, envio do pedido e link do WhatsApp.
+- `produtos.js`: lista de produtos.
+- `script.js`: carrinho, envio do pedido e link do WhatsApp.
 - `fotos/`: imagens usadas nos produtos.
 - `APEX 3D IMPRESSÕES.png`: logo usada no cabeçalho e rodapé.
 
@@ -26,35 +27,15 @@ const CONFIG = {
 
 ## Onde editar produtos
 
-Abra `script.js` e altere a lista `products`.
+Use a página `cadastro.html` (endereço: `https://apex3d.art.br/cadastro.html`). Ela pede login e senha e permite cadastrar, editar, esconder e excluir produtos, com foto e modelo 3D, e exportar para a planilha da Shopee.
 
-Cada produto segue este formato:
-
-```js
-{
-  id: "produto-unico",
-  name: "Nome do produto",
-  category: "Dummy",
-  price: 79.9,
-  description: "Descrição curta do produto.",
-  image: "fotos/Pasta/Nome da imagem.jpg"
-}
-```
-
-Os nomes curtos exibidos no site ficam no bloco `productTextOverrides`, logo abaixo da lista de produtos. Use esse bloco quando quiser simplificar o nome que aparece para o cliente sem mexer no nome da foto.
-
-As áreas do catálogo também usam o campo `category`. As categorias atuais são:
-
-- `Geek`
-- `Utensílios`
-- `Decoração`
-- `Dummys`
-- `Acessórios`
-- `Kit Dummy Soldado`
+- A lista fica em `produtos.js`, gravada pela página.
+- No primeiro acesso em cada aparelho, a página pede uma chave do GitHub (fine-grained, só este repositório, `Contents: Read and write`). Ela fica guardada no navegador, criptografada com o login e a senha. Nunca coloque a chave em um arquivo do site.
+- `render3d.js` desenha o 3D; `arquivos.js` lê STL, 3MF e a planilha. Teste: `node testes/arquivos.test.js [planilha.xlsx]`.
 
 ## Cálculo do Kit Dummy Soldado
 
-O produto `Kit Dummy Soldado` está na lista `products` com preço de R$ 26,00.
+O produto `Kit Dummy Soldado` está na lista de produtos com preço de R$ 26,00.
 
 O site compara esse preço com os itens avulsos do kit:
 
@@ -80,7 +61,7 @@ Importante: o FormSubmit não envia quando o site é aberto direto pelo arquivo 
 3. Envie estes arquivos e pastas para o repositório:
    - `index.html`
    - `style.css`
-   - `script.js`
+   - os arquivos `.js`, `cadastro.html` e `cadastro.css`
    - `README.md`
    - `fotos/`
    - `APEX 3D IMPRESSÕES.png`
