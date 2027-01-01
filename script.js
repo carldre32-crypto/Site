@@ -4,7 +4,7 @@ const CONFIG = {
   // Cole aqui o link do Google Apps Script para receber o e-mail com visual personalizado.
   // Enquanto estiver vazio, o envio é feito pelo FormSubmit.
   emailScriptUrl: "https://script.google.com/macros/s/AKfycbwiM8NDjtNYm_ZDWc8RZIyACR1mpyTDyjFlUcLwYnWJltAWGQpUv4y9Xhi8cXQSeRUvKA/exec",
-  whatsappNumber: "5591984136534"
+  whatsappNumber: "5591984274333"
 };
 
 // Os produtos ficam em produtos.js, gravado pela página cadastro.html.
