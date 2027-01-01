@@ -454,7 +454,7 @@ function renderCart() {
     return;
   }
 
-  cartItems.innerHTML = items.map(({ product, quantity, key, color }) => {
+  cartItems.innerHTML = items.map(({ product, quantity, key, color, preview }) => {
     const subtotal = getProductPrice(product) * quantity;
     const subtotalLabel = typeof product.price === "number" ? formatMoney(subtotal) : "Sob consulta";
     const bonusNote = product.freeWithProductId
@@ -465,7 +465,7 @@ function renderCart() {
 
     return `
       <article class="cart-item">
-        <img src="${product.image}" alt="${product.name}">
+        <img src="${preview || product.image}" alt="${product.name}">
         <div>
           <h3>${product.name}${color ? ` <span class="cart-color">- ${color}</span>` : ""}</h3>
           <small>${getProductPriceLabel(product)} cada - Subtotal: ${subtotalLabel}</small>
@@ -484,7 +484,7 @@ function renderCart() {
   }).join("");
 }
 
-function addToCart(productId, color = "") {
+function addToCart(productId, color = "", preview = "") {
   const product = products.find((item) => item.id === productId);
   if (!product) return;
 
@@ -494,6 +494,7 @@ function addToCart(productId, color = "") {
     product,
     key,
     color,
+    preview,
     quantity: currentItem ? currentItem.quantity + 1 : 1
   });
 

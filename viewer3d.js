@@ -29,7 +29,8 @@
       "vec3 n=normalize(cross(dFdx(w),dFdy(w)));vec3 v=normalize(uOlho-w);if(dot(n,v)<0.)n=-n;" +
       "vec3 l1=normalize(vec3(.4,.8,.7)),l2=normalize(vec3(-.7,.2,.4));" +
       "float d=max(dot(n,l1),0.)*.75+max(dot(n,l2),0.)*.3;float h=.5+.5*n.y;" +
-      "vec3 c=uCor*(.28+.18*h+d);float s=pow(max(dot(n,normalize(l1+v)),0.),40.)*.22;" +
+      // Piso mínimo e luz de contorno: sem eles o preto vira uma silhueta sem relevo.
+      "vec3 c=max(uCor,vec3(.07))*(.26+.16*h+d*.9);float s=pow(max(dot(n,normalize(l1+v)),0.),40.)*.22+pow(1.-abs(dot(n,v)),3.)*.14;" +
       "c+=vec3(s);o=vec4(pow(clamp(c,0.,1.),vec3(1./1.1)),1.);}";
     const sh = (t, s) => { const x = gl.createShader(t); gl.shaderSource(x, s); gl.compileShader(x); if (!gl.getShaderParameter(x, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(x)); return x; };
     try {
@@ -40,7 +41,9 @@
     } catch (e) { return false; }
   }
 
+  const carregados = new Map();
   async function carregar(base) {
+    if (carregados.has(base)) return carregados.get(base);
     const [info, buf] = await Promise.all([fetch(base + ".json").then((r) => { if (!r.ok) throw new Error(); return r.json(); }), fetch(base + ".bin").then((r) => { if (!r.ok) throw new Error(); return r.arrayBuffer(); })]);
     const meshes = new Map(), partes = [];
     for (const p of info.partes) {
@@ -56,7 +59,8 @@
       partes.push({ m, mat: new Float32Array(p.m), c: p.c ? hex2rgb(p.c) : null, g: p.g || 0 });
     }
     gl.bindVertexArray(null);
-    return { partes, tam: info.tamanho };
+    const pronto = { partes, tam: info.tamanho }; carregados.set(base, pronto);
+    return pronto;
   }
 
   function ajustarCamera(tam) {
@@ -78,6 +82,9 @@
   function desenhar(t) {
     if (!aberto) return;
     raf = requestAnimationFrame(desenhar);
+    pintar(t);
+  }
+  function pintar(t) {
     if (!modelo || !prog) return;
     const dpr = Math.min(window.devicePixelRatio || 1, 2), w = Math.round(canvas.clientWidth * dpr), h = Math.round(canvas.clientHeight * dpr);
     if (!w || !h) return;
@@ -89,6 +96,16 @@
     gl.useProgram(prog); gl.uniformMatrix4fv(uVP, false, vp); gl.uniform3f(uOlho, e[0], e[1], e[2]);
     for (const p of modelo.partes) { gl.uniform3fv(uCor, corDaParte(p)); gl.uniformMatrix4fv(uM, false, p.mat); gl.bindVertexArray(p.m.vao); gl.drawElements(gl.TRIANGLES, p.m.n, p.m.tipo, 0); }
     gl.bindVertexArray(null);
+  }
+
+  // Miniatura do 3D nas cores escolhidas, para o carrinho. Vazia quando não há 3D.
+  function miniatura() {
+    if (!modelo || canvas.hidden) return "";
+    ajustarCamera(modelo.tam); cam.toque = true; cam.yaw = 0.3; cam.dist *= 0.85;
+    pintar(0);
+    const c = document.createElement("canvas"); c.width = c.height = 240;
+    c.getContext("2d").drawImage(canvas, 0, 0, 240, 240); // na mesma tarefa do desenho, antes de o WebGL limpar o quadro
+    return c.toDataURL();
   }
 
   /* ---- arrastar e zoom ---- */
@@ -129,7 +146,8 @@
     atualizar();
   }
   async function abrir(id) {
-    produto = products.find((p) => p.id === id); if (!produto) return;
+    const pedido = products.find((p) => p.id === id); if (!pedido) return;
+    produto = pedido;
     titulo.textContent = produto.name; preco.textContent = getProductPriceLabel(produto);
     foto.src = produto.image; foto.alt = produto.name;
     if (abas) abas.remove();
@@ -150,14 +168,16 @@
     const comGL = produto.model && iniciarGL();
     canvas.hidden = !comGL; foto.hidden = !!comGL;
     if (comGL) {
-      try { modelo = await carregar(produto.model); ajustarCamera(modelo.tam); aviso.textContent = "Arraste para girar. Use a rolagem ou dois dedos para aproximar. Pré-visualização: a cor real pode variar um pouco."; canvas.focus({ preventScroll: true }); }
-      catch (e) { canvas.hidden = true; foto.hidden = false; aviso.textContent = "Não foi possível mostrar o 3D agora. Você ainda pode escolher e adicionar."; }
+      aviso.textContent = "Carregando o 3D...";
+      cancelAnimationFrame(raf); raf = requestAnimationFrame(desenhar);
+      try { const m = await carregar(pedido.model); if (produto !== pedido || !aberto) return; modelo = m; ajustarCamera(modelo.tam); aviso.textContent = "Arraste para girar. Use a rolagem ou dois dedos para aproximar. Pré-visualização: a cor real pode variar um pouco."; canvas.focus({ preventScroll: true }); }
+      catch (e) { if (produto !== pedido) return; canvas.hidden = true; foto.hidden = false; aviso.textContent = "Não foi possível mostrar o 3D agora. Você ainda pode escolher e adicionar."; }
     } else if (produto.model) aviso.textContent = "Seu navegador não mostra o 3D. Você ainda pode escolher e adicionar.";
     cancelAnimationFrame(raf); raf = requestAnimationFrame(desenhar);
     $("[data-v3d-close]").focus({ preventScroll: true });
   }
   function fechar() { aberto = false; cancelAnimationFrame(raf); modal.hidden = true; document.body.classList.remove("is-v3d-open"); }
-  adicionar.addEventListener("click", () => { if (!produto || adicionar.disabled) return; addToCart(produto.id, corFinal()); fechar(); });
+  adicionar.addEventListener("click", () => { if (!produto || adicionar.disabled) return; addToCart(produto.id, corFinal(), miniatura()); fechar(); });
   modal.addEventListener("click", (e) => { if (e.target.closest("[data-v3d-close]")) fechar(); });
   document.addEventListener("keydown", (e) => { if (e.key === "Escape" && aberto) fechar(); });
   document.addEventListener("click", (e) => { const b = e.target.closest("[data-pick-color]"); if (b) abrir(b.dataset.pickColor); });
