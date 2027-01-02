@@ -8,7 +8,7 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data: blob: https://raw.githubusercontent.com; connect-src 'self' https://api.github.com https://raw.githubusercontent.com; form-action 'none'; base-uri 'none'">
   <title>Área restrita</title>
   <link rel="stylesheet" href="style.css?v=20270101">
-  <link rel="stylesheet" href="cadastro.css?v=2">
+  <link rel="stylesheet" href="cadastro.css?v=3">
 </head>
 <body>
   <main class="cad">
@@ -56,6 +56,7 @@
         <button type="button" class="category-tab" data-aba="lista" aria-pressed="true">Produtos</button>
         <button type="button" class="category-tab" data-aba="form" aria-pressed="false">Novo produto</button>
         <button type="button" class="category-tab" data-aba="cores" aria-pressed="false">Cores</button>
+        <button type="button" class="category-tab" data-aba="abas" aria-pressed="false">Abas da loja</button>
         <button type="button" class="category-tab" data-aba="shopee" aria-pressed="false">Exportar para Shopee</button>
       </nav>
       <p class="cad-msg" id="msg" role="status"></p>
@@ -116,6 +117,14 @@
         <button type="button" class="submit-order" id="salvar-cores">Publicar cores no site</button>
       </div>
 
+      <div id="aba-abas" class="cad-caixa" hidden>
+        <h2>Organizar abas</h2>
+        <p class="cad-dica">O cliente vê as abas nesta ordem, de cima para baixo. Se mudar o nome, os produtos acompanham. Aba sem produto não aparece no site.</p>
+        <div id="abas-lista" class="cad-lista"></div>
+        <button type="button" class="cad-botao" id="aba-nova">+ Nova aba</button>
+        <button type="button" class="submit-order" id="salvar-abas">Publicar abas no site</button>
+      </div>
+
       <div id="aba-shopee" hidden>
         <div class="cad-caixa">
           <label>1. Planilha modelo da Shopee (Criação em massa, modelo básico)<input id="sh-arquivo" type="file" accept=".xlsx"></label>
@@ -136,6 +145,6 @@
   </main>
   <script src="render3d.js?v=1"></script>
   <script src="arquivos.js?v=1"></script>
-  <script src="cadastro.js?v=2"></script>
+  <script src="cadastro.js?v=3"></script>
 </body>
 </html>

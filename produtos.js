@@ -712,3 +712,7 @@ const coresDaLoja = [
     "hex": "#b52c82"
   }
 ];
+const abasDaLoja = [
+  "Kpop",
+  "Natal"
+];

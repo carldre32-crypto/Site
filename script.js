@@ -188,8 +188,8 @@ function productCardTemplate(product) {
   `;
 }
 
-// Natal abre o catálogo de outubro a dezembro e fecha no resto do ano.
-const CATEGORY_ORDER = [...new Set([...(new Date().getMonth() >= 9 ? ["Natal"] : []), "Geek", "Utensílios", "Decoração", "Kpop", "Dummys", "Acessórios", "Kit Dummy Soldado", ...products.map((product) => product.category).filter((name) => name !== "Natal"), "Natal"])];
+// A ordem das abas é escolhida no cadastro; categoria fora da lista vai para o fim.
+const CATEGORY_ORDER = [...new Set([...abasDaLoja, ...products.map((product) => product.category)])];
 
 function renderCategoryTabs() {
   const tabs = document.querySelector("[data-category-tabs]");

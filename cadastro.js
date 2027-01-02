@@ -2,11 +2,10 @@
 // guardada só neste aparelho e criptografada com o login e a senha.
 (function () {
   const REPO = "carldre32-crypto/site", RAMO = "main", SITE = "https://apex3d.art.br/", COFRE = "apex-cofre", SHOPEE = "apex-shopee", PLANILHA = "apex-shopee-planilha";
-  const CATEGORIAS = ["Natal", "Geek", "Utensílios", "Decoração", "Kpop", "Dummys", "Acessórios", "Kit Dummy Soldado"];
   const TONS = ["#9999a1", "#f2f2f2", "#5c5c64", "#c9b27a", "#7a9cc9", "#c97a8f"];
   const $ = (s) => document.querySelector(s);
   const el = (tag, props = {}, ...filhos) => { const e = Object.assign(document.createElement(tag), props); e.append(...filhos); return e; };
-  let chave = "", produtos = [], cores = [], versao = "";
+  let chave = "", produtos = [], cores = [], abas = [], versao = "";
 
   const avisar = (onde, texto, erro = false) => { onde.textContent = texto; onde.classList.toggle("erro", erro); };
   const msg = (texto, erro) => { avisar($("#msg"), texto, erro); if (texto) $("#msg").scrollIntoView({ block: "center" }); };
@@ -70,7 +69,7 @@
   async function lerProdutos() {
     versao = (await api("/git/ref/heads/" + RAMO)).object.sha;
     const arq = await api("/contents/produtos.js?ref=" + versao), texto = new TextDecoder().decode(deB64(arq.content.replace(/\s/g, "")));
-    [produtos, cores] = texto.split("\nconst coresDaLoja = ").map((t) => JSON.parse(t.slice(t.indexOf("["), t.lastIndexOf("]") + 1)));
+    [produtos, cores, abas] = texto.split(/\nconst \w+ = /).map((t) => JSON.parse(t.slice(t.indexOf("["), t.lastIndexOf("]") + 1)));
   }
   // Um único commit com a lista e os arquivos. "mudar" recebe sempre a lista mais recente do site.
   async function publicar(mudar, titulo, arquivos = []) {
@@ -79,7 +78,7 @@
     for (let tentativa = 1; ; tentativa++) {
       await lerProdutos(); mudar(produtos);
       const pai = await api("/git/commits/" + versao);
-      const arvore = await api("/git/trees", { base_tree: pai.tree.sha, tree: [...novos, { path: "produtos.js", mode: "100644", type: "blob", content: "const products = " + JSON.stringify(produtos, null, 2) + ";\nconst coresDaLoja = " + JSON.stringify(cores, null, 2) + ";\n" }] });
+      const arvore = await api("/git/trees", { base_tree: pai.tree.sha, tree: [...novos, { path: "produtos.js", mode: "100644", type: "blob", content: "const products = " + JSON.stringify(produtos, null, 2) + ";\nconst coresDaLoja = " + JSON.stringify(cores, null, 2) + ";\nconst abasDaLoja = " + JSON.stringify(abas, null, 2) + ";\n" }] });
       const c = await api("/git/commits", { message: titulo, tree: arvore.sha, parents: [versao] });
       try { await api("/git/refs/heads/" + RAMO, { sha: c.sha, force: false }, "PATCH"); versao = c.sha; break; }
       catch (e) { if (e.status !== 422 || tentativa === 3) throw e; } // alguém publicou no meio: refaz sobre a versão nova
@@ -91,18 +90,19 @@
   let mudou = false;
   window.addEventListener("beforeunload", (e) => { if (mudou) e.preventDefault(); });
   function aba(nome) {
-    for (const n of ["lista", "form", "cores", "shopee"]) $("#aba-" + n).hidden = n !== nome;
+    for (const n of ["lista", "form", "cores", "abas", "shopee"]) $("#aba-" + n).hidden = n !== nome;
     document.querySelectorAll("[data-aba]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.aba === nome)));
   }
   document.querySelectorAll("[data-aba]").forEach((b) => b.addEventListener("click", () => {
     const nome = b.dataset.aba; if (!$("#aba-" + nome).hidden) return;
     if (mudou && !confirm("Sair sem publicar o que você mudou?")) return;
-    msg(""); mudou = false; if (nome === "form") preencher(null); if (nome === "cores") abrirCores(); aba(nome);
+    msg(""); mudou = false; if (nome === "form") preencher(null); if (nome === "cores") abrirCores(); if (nome === "abas") abrirAbas(); aba(nome);
   }));
   async function abrirPainel() { await lerProdutos(); tela("painel"); aba("lista"); listar(); await abrirShopee(); }
   const reais = (n) => typeof n === "number" ? n.toLocaleString("pt-BR", { style: "currency", currency: "BRL" }) : "Sob consulta";
+  const todasAbas = () => [...new Set([...abas, ...produtos.map((p) => p.category)])];
   function listar() {
-    $("#categorias").replaceChildren(...[...new Set([...CATEGORIAS, ...produtos.map((p) => p.category)])].map((c) => el("option", { value: c })));
+    $("#categorias").replaceChildren(...todasAbas().map((c) => el("option", { value: c })));
     $("#aba-lista").replaceChildren(...produtos.map((p) => {
       const botao = (texto, acao, classe = "") => { const b = el("button", { type: "button", className: "cad-botao " + classe, textContent: texto }); b.onclick = () => acao(b); return b; };
       const mudarItem = (b, f, titulo, feito) => comBotao(b, $("#msg"), async () => { msg("Publicando..."); await publicar(f, titulo); msg(feito + " Aparece no site em 1 a 10 minutos."); });
@@ -208,9 +208,9 @@
   form.addEventListener("submit", (e) => { e.preventDefault(); comBotao($("#publicar"), $("#msg"), salvar); });
   async function salvar() {
     const falta = (texto) => { throw new Error(texto); };
-    const nome = limpar(form.nome.value), categoria = limpar(form.categoria.value), descricao = limpar(form.descricao.value), bruto = form.preco.value.replace(/[R$\s]/g, "");
+    const nome = limpar(form.nome.value), escrita = limpar(form.categoria.value), categoria = todasAbas().find((a) => a.toLowerCase() === escrita.toLowerCase()) || escrita, descricao = limpar(form.descricao.value), bruto = form.preco.value.replace(/[R$\s]/g, "");
     const preco = Number(bruto.includes(",") ? bruto.replace(/\./g, "").replace(",", ".") : bruto), coresItem = modo() === "fixa" ? [] : paleta.filter((c) => escolhidas.has(c.name)), grupos = partes();
-    if (!nome) falta("Escreva o nome do produto."); if (!categoria) falta("Escolha a categoria.");
+    if (!nome) falta("Escreva o nome do produto."); if (!categoria) falta("Escolha a categoria."); if (categoria.toLowerCase() === "todos") falta("\"Todos\" já é o nome da aba com tudo. Use outro na categoria.");
     if (!bruto || !(preco > 0)) falta("Escreva o preço, por exemplo 12,50."); if (!descricao) falta("Escreva a descrição.");
     if (!editando && !fotoNova) falta("Escolha uma foto.");
     if (modo() !== "fixa" && !coresItem.length) falta("Marque pelo menos uma cor."); if (modo() === "partes" && grupos.length < 2) falta("Escreva o nome de pelo menos duas partes, separados por vírgula.");
@@ -229,7 +229,7 @@
     const novo = { ...(editando || {}), id, name: nome, category: categoria, price: preco, description: descricao, image, model, grupos, colors: coresItem, hiddenFromCatalog: form.escondido.checked };
     for (const k of ["model", "hiddenFromCatalog"]) if (!novo[k]) delete novo[k]; for (const k of ["grupos", "colors"]) if (!novo[k].length) delete novo[k];
     const era = editando;
-    await publicar((l) => { if (era) l[l.indexOf(achar(l, id))] = novo; else l.unshift(novo); for (const c of coresItem) if (!cores.some((x) => x.name === c.name)) cores.push(c); }, (era ? "Edita " : "Cadastra ") + nome, arquivos);
+    await publicar((l) => { if (era) l[l.indexOf(achar(l, id))] = novo; else l.unshift(novo); if (!abas.includes(categoria)) abas.push(categoria); for (const c of coresItem) if (!cores.some((x) => x.name === c.name)) cores.push(c); }, (era ? "Edita " : "Cadastra ") + nome, arquivos);
     mudou = false; aba("lista"); msg(`"${nome}" publicado! Aparece no site em 1 a 10 minutos.`);
   }
 
@@ -265,6 +265,29 @@
       }
     }, "Atualiza as cores");
     mudou = false; abrirCores(); msg("Cores publicadas! Aparecem no site em 1 a 10 minutos.");
+  }));
+
+  /* ---- abas da loja ---- */
+  let rascAbas = [];
+  function abrirAbas() { rascAbas = todasAbas().map((nome) => ({ de: nome, nome })); listarAbas(); }
+  function listarAbas() {
+    $("#abas-lista").replaceChildren(...rascAbas.map((a, i) => {
+      const usos = produtos.filter((p) => p.category === a.de).length, campo = el("input", { value: a.nome, maxLength: 30 });
+      campo.setAttribute("aria-label", "Nome da aba " + (i + 1)); campo.oninput = () => { a.nome = campo.value; mudou = true; };
+      const botao = (texto, rotulo, acao, parado, classe = "") => { const b = el("button", { type: "button", className: "cad-botao " + classe, textContent: texto, disabled: !!parado, onclick: acao }); b.setAttribute("aria-label", rotulo + " " + (a.nome || "aba nova")); return b; };
+      const mover = (d) => { rascAbas.splice(i, 1); rascAbas.splice(i + d, 0, a); mudou = true; listarAbas(); const b = $("#abas-lista").children[i + d].querySelectorAll("button"); (b[d < 0 ? 0 : 1].disabled ? b[d < 0 ? 1 : 0] : b[d < 0 ? 0 : 1]).focus(); };
+      const tirar = () => { if (usos) return msg(`"${a.de}" tem ${usos} produto(s). Mude a categoria deles antes de excluir a aba.`, true); rascAbas.splice(i, 1); mudou = true; msg(""); listarAbas(); };
+      return el("div", { className: "cad-aba" }, el("label", {}, el("small", { textContent: usos ? usos + " produto(s)" : "Sem produtos: não aparece" }), campo), el("div", { className: "cad-acoes" }, botao("↑", "Subir", () => mover(-1), i === 0), botao("↓", "Descer", () => mover(1), i === rascAbas.length - 1), botao("Excluir", "Excluir", tirar, false, "perigo")));
+    }));
+  }
+  $("#aba-nova").addEventListener("click", () => { rascAbas.push({ de: "", nome: "" }); mudou = true; listarAbas(); $("#abas-lista").lastElementChild.querySelector("input").focus(); });
+  $("#salvar-abas").addEventListener("click", (e) => comBotao(e.target, $("#msg"), async () => {
+    const novas = rascAbas.map((a) => ({ de: a.de, nome: limpar(a.nome) })), nomes = novas.map((a) => a.nome);
+    if (nomes.some((n) => !n)) throw new Error("Há uma aba sem nome.");
+    if (new Set(["todos", ...nomes.map((n) => n.toLowerCase())]).size !== nomes.length + 1) throw new Error("Há abas com nome repetido. \"Todos\" já existe no site.");
+    msg("Publicando... não feche a página.");
+    await publicar((l) => { abas = nomes; for (const p of l) { const a = novas.find((x) => x.de === p.category); if (a) p.category = a.nome; } }, "Organiza as abas da loja");
+    mudou = false; abrirAbas(); msg("Abas publicadas! Aparecem no site em 1 a 10 minutos.");
   }));
 
   /* ---- Shopee ---- */

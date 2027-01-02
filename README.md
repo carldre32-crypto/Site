@@ -29,7 +29,7 @@ const CONFIG = {
 
 Use a página `cadastro.html` (endereço: `https://apex3d.art.br/cadastro.html`). Ela pede login e senha e permite cadastrar, editar, esconder e excluir produtos, com foto e modelo 3D, e exportar para a planilha da Shopee.
 
-- A lista fica em `produtos.js`, gravada pela página, junto com as cores da loja (`coresDaLoja`). Cor com `acabou: true` some de todos os produtos e da planilha da Shopee.
+- A lista fica em `produtos.js`, gravada pela página, junto com as cores da loja (`coresDaLoja`). Cor com `acabou: true` some de todos os produtos e da planilha da Shopee. `abasDaLoja` guarda a ordem das abas.
 - No primeiro acesso em cada aparelho, a página pede uma chave do GitHub (fine-grained, só este repositório, `Contents: Read and write`). Ela fica guardada no navegador, criptografada com o login e a senha. Nunca coloque a chave em um arquivo do site.
 - `render3d.js` desenha o 3D; `arquivos.js` lê STL, 3MF e a planilha. Teste: `node testes/arquivos.test.js [planilha.xlsx]`.
 
